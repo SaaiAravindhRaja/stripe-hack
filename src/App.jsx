@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { defaults, parsePrompt, recommend, growthAt, previewDescription } from './domain/model.js';
+import { defaults, plants, parsePrompt, recommend, growthAt, previewDescription } from './domain/model.js';
 import TerrariumPreview from './components/TerrariumPreview.jsx';
 
 const preferenceFields = {
@@ -54,6 +54,8 @@ export default function App() {
   const enquiryTrigger = useRef(null);
   const createHeading = useRef(null);
   const matches = recommend(preferences);
+  const previewPlantData = plants.find(plant => plant.shape === scene.planting);
+  const previewMatchesRoom = matches.includes(previewPlantData);
   const growth = growthAt(scene.week);
   const applied = Object.entries(preferenceFields).map(([key, field]) => field.options.find(([value]) => value === preferences[key])[1]).join(' · ');
 
@@ -121,7 +123,13 @@ export default function App() {
           <div id="scene" className="scene"><TerrariumPreview scene={scene} /></div>
           <p id="preview-caption" className="hint">{previewDescription(scene)}</p>
           <div className="customize">{Object.entries(sceneFields).map(([name, field]) => <SelectField key={name} name={name} field={field} value={scene[name]} onChange={updateScene} />)}</div>
-          <p className="hint">Styling options are decorative, not a suitability recommendation.</p>
+          <aside className="plant-summary" aria-label="Plant in your preview">
+            <h3>{previewPlantData.name}</h3>
+            <p role="status">{previewMatchesRoom
+              ? 'Example match for your room settings.'
+              : 'Decorative preview only. This plant falls outside your selected conditions.'}</p>
+            {previewMatchesRoom && <p>{previewPlantData.note}</p>}
+          </aside>
           <div className="growth">
             <div className="section-top"><div><p className="eyebrow">A LITTLE PATIENCE</p><h3>Watch your moss settle in.</h3></div><span id="week-label" className="week">Week {growth.week}</span></div>
             <p className="hint">Illustrative simulation, not a real growth forecast.</p>

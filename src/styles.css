@@ -323,6 +323,19 @@ select {
   gap:16px;
   margin-top:20px
 }
+.plant-summary {
+  margin-top:20px;
+  padding:16px;
+  background:#eff1e6;
+  border-radius:8px
+}
+.plant-summary h3 {
+  font-size:1.2rem
+}
+.plant-summary p {
+  font-size:.85rem;
+  margin:6px 0 0
+}
 .growth {
   border-top:1px solid var(--line);
   margin-top:20px;

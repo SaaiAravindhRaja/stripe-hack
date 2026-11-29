@@ -27,6 +27,14 @@ test('partial hints preserve unmatched fields and recognize aliases', () => {
   assert.equal(parsePrompt('every 2 weeks').preferences.care, 'fortnightly');
 });
 
+test('typed selector labels and hyphenated hints apply the same conditions as the menus', () => {
+  for (const text of ['Low indirect, Cool, Every 1–2 weeks', 'low indirect light, cool, every 1-2 weeks', 'low-light, cool, low-maintenance']) {
+    const result = parsePrompt(text);
+    assert.deepEqual(result.preferences, { light: 'low', temperature: 'cool', care: 'fortnightly' });
+    assert.deepEqual(recommend(result.preferences).map(plant => plant.id), ['moss']);
+  }
+});
+
 test('indirect is not direct sunlight; direct sun takes priority', () => {
   assert.equal(parsePrompt('bright indirect light').preferences.light, 'medium');
   assert.equal(parsePrompt('direct sunlight and indirect light').preferences.light, 'direct');

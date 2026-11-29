@@ -13,18 +13,19 @@ export const themes = {
 export function parsePrompt(text, current = defaults) {
   const preferences = { ...current };
   const recognized = [];
+  const words = text.replace(/[-‐‑–—]/g, ' ').replace(/\s+/g, ' ');
   const rules = [
     ['light', 'direct', /\b(direct sun|direct sunlight|sunny|south[- ]facing)\b/i],
-    ['light', 'low', /\b(low light|dim|shady|north[- ]facing)\b/i],
+    ['light', 'low', /\b(low (?:indirect(?: light)?|light)|dim|shady|north[- ]facing)\b/i],
     ['light', 'medium', /\b(indirect light|bright indirect|medium light|filtered light)\b/i],
     ['temperature', 'cool', /\b(cool|chilly)\b/i],
     ['temperature', 'warm', /\b(warm|heated)\b/i],
-    ['care', 'fortnightly', /\b(low maintenance|busy|fortnightly|every two weeks|every 2 weeks)\b/i],
+    ['care', 'fortnightly', /\b(low maintenance|busy|fortnightly|every (?:two|2|1 (?:to )?2) weeks)\b/i],
     ['care', 'weekly', /\b(weekly|hands[- ]on)\b/i],
   ];
   // First match per category wins; direct sun takes priority over other light cues.
   for (const [key, value, pattern] of rules) {
-    if (!recognized.includes(key) && pattern.test(text)) {
+    if (!recognized.includes(key) && pattern.test(words)) {
       preferences[key] = value;
       recognized.push(key);
     }
