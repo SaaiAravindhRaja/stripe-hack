@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.venv/
+_tmp/
+_scratch/
+state/
+.data/
+backups/
+*.sqlite*
+*.db
+*.pem
+*.key
+*.log
+.DS_Store
