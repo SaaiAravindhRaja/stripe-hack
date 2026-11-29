@@ -1,0 +1,71 @@
+import { useId } from 'react';
+import { themes, growthAt, previewDescription } from '../domain/model.js';
+
+function Foliage({ kind }) {
+  if (kind === 'moss') return null;
+  return [[215, 267, .85, -22], [300, 275, 1.15, 8], [350, 280, .7, 28]].map(([x, y, scale, angle]) => (
+    <g key={x} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
+      <path d="M0 6Q-4 -55 0 -110" stroke="#426d3b" strokeWidth="3" fill="none" />
+      {Array.from({ length: 5 }, (_, i) => {
+        const leafY = -22 - i * 16;
+        if (kind === 'fern') return <path key={i} d={`M0 ${leafY} Q-40 ${leafY - 28} -44 ${leafY - 8} Q-22 ${leafY + 8} 0 ${leafY} M0 ${leafY} Q40 ${leafY - 28} 44 ${leafY - 8} Q22 ${leafY + 8} 0 ${leafY}`} fill={i % 2 ? '#648447' : '#3c714a'} />;
+        return [-1, 1].map(side => (
+          <g key={`${i}-${side}`} transform={`translate(${side * 17} ${leafY}) rotate(${side * 40})`}>
+            <ellipse rx={kind === 'round' ? 18 : 13} ry={kind === 'round' ? 18 : 24} fill={i % 2 ? '#62874c' : '#355f40'} />
+            {kind === 'veins' && <path d="M0 -20V20M0 -9L-8 -15M0 0L9 -8M0 9L-8 1" fill="none" stroke="#c4d49b" strokeWidth="1.2" />}
+          </g>
+        ));
+      })}
+    </g>
+  ));
+}
+
+export default function TerrariumPreview({ scene }) {
+  const id = useId().replaceAll(':', '');
+  const theme = themes[scene.theme];
+  const growth = growthAt(scene.week);
+  const description = previewDescription(scene);
+  const outline = scene.vessel === 'dome'
+    ? 'M156 292V174 A124 124 0 0 1 404 174V292 Q280 326 156 292Z'
+    : 'M195 98 Q280 78 365 98 L365 127 C465 225 409 314 280 314 C151 314 95 225 195 127Z';
+  const accent = { stone: '#9caaa0', sand: '#d6c69d', bark: '#76513b' }[scene.accent];
+
+  return <svg viewBox="0 0 560 370" role="img" aria-labelledby={`${id}-title`}>
+    <title id={`${id}-title`}>{description}</title>
+    <defs>
+      <clipPath id={`${id}-clip`}><path d={outline} /></clipPath>
+      <linearGradient id={`${id}-glass`} x1="0" x2="1">
+        <stop stopColor="#ffffff" stopOpacity=".35" />
+        <stop offset=".5" stopColor="#ffffff" stopOpacity=".03" />
+        <stop offset="1" stopColor="#ffffff" stopOpacity=".25" />
+      </linearGradient>
+    </defs>
+    <rect width="560" height="370" fill={theme.wall} />
+    <circle cx="425" cy="85" r="105" fill={theme.glow} opacity=".35" />
+    <path d="M45 0V300M0 130H140M140 0V300" stroke={theme.shelf} opacity=".2" strokeWidth="3" />
+    <rect y="303" width="560" height="67" fill={theme.shelf} />
+    <path d="M0 322H560M60 350H420" stroke="#fff" strokeOpacity=".15" />
+    <ellipse cx="285" cy="319" rx="153" ry="16" fill="#26392a" opacity=".18" />
+    <path d={outline} fill={`url(#${id}-glass)`} stroke="#f6ffef" strokeWidth="3" />
+    <g clipPath={`url(#${id}-clip)`}>
+      <path d="M120 279 Q280 245 440 279V340H120Z" fill="#644c34" />
+      <path d="M120 294Q280 277 440 294V325H120Z" fill={accent} />
+      <path d="M130 307H430" stroke="#493e30" strokeWidth="7" strokeDasharray="7 5" />
+      <ellipse cx="283" cy="281" rx="117" ry="23" fill="#385b36" />
+      {Array.from({ length: 12 }, (_, i) => <g key={i} transform={`translate(${175 + i * 19} ${273 + (i % 3) * 6}) scale(${growth.scale})`}>
+        <ellipse rx={18 + (i % 3) * 5} ry={13 + (i % 2) * 7} fill={i % 2 ? '#719444' : '#527c3b'} />
+        <path d="M-7 -5l2 -4M0 -4l2 -5M8 -3l2 -4" stroke="#a3b96c" strokeWidth="2" />
+      </g>)}
+      <Foliage kind={scene.planting} />
+      <g fill={accent} stroke="#fff" strokeOpacity=".2">
+        <ellipse cx="330" cy="284" rx="26" ry="10" />
+        <ellipse cx="347" cy="275" rx="16" ry="9" />
+        <ellipse cx="240" cy="293" rx="18" ry="7" />
+      </g>
+    </g>
+    <path d={outline} fill="none" stroke="#ecf7e6" strokeWidth="2" />
+    <path d="M177 240V173Q177 120 205 104" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="8" strokeLinecap="round" />
+    <ellipse cx="280" cy="310" rx="128" ry="10" fill="#73563d" />
+    {scene.vessel === 'dome' ? <g><ellipse cx="280" cy="50" rx="18" ry="6" fill="#c2ab83" /><path d="M264 49V42Q280 34 296 42V49" fill="#b69c75" /></g> : <ellipse cx="280" cy="98" rx="85" ry="13" fill="none" stroke="#f1faeb" strokeWidth="4" />}
+  </svg>;
+}
