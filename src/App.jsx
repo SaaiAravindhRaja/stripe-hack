@@ -197,10 +197,11 @@ export default function App() {
           <img className="mark" src={glasshouse} width="40" height="40" alt="" />
           Astranium
         </a>
-        <a className="nav" href={studio ? "#home" : "#studio"}>
-          {studio ? "Back to home" : "Open studio"}{" "}
-          <span aria-hidden="true">↗</span>
-        </a>
+        {studio && (
+          <a className="nav" href="#home">
+            Back to home <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </header>
       {studio ? (
         <Studio kit={kit} setKit={setKit} />
