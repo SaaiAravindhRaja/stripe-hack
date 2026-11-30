@@ -30,11 +30,15 @@
   line-height: 1.5;
   color: #e0e4d2;
 }
-.diagram-model, .diagram-soil, .diagram-plants, .diagram-decor, .diagram-wildlife {
+.diagram-glass-left, .diagram-glass-right, .diagram-model, .diagram-soil, .diagram-plants, .diagram-decor, .diagram-wildlife {
   transition: transform .8s ease-in-out;
 }
 .diagram-model { transform-origin: 280px 326px; }
 .exploded .diagram-model { transform: scale(.5); }
+.exploded .diagram-glass-left { transform: translateX(-140px); }
+.exploded .diagram-glass-right { transform: translateX(140px); }
+.diagram-cut { visibility: hidden; }
+.exploded .diagram-cut { visibility: visible; }
 .exploded .diagram-soil { transform: translateY(-278px); }
 .exploded .diagram-plants { transform: translateY(-340px); }
 .exploded .diagram-decor { transform: translateY(-530px); }

@@ -34,6 +34,14 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
     <title id={`${id}-title`}>{description}</title>
     <defs>
       <clipPath id={`${id}-clip`}><path d={outline} /></clipPath>
+      <clipPath id={`${id}-left`}><rect width="280" height="370" /></clipPath>
+      <clipPath id={`${id}-right`}><rect x="280" width="280" height="370" /></clipPath>
+      <g id={`${id}-shell`}>
+        <path d={outline} fill={`url(#${id}-glass)`} />
+    <path d={outline} fill="none" stroke="#ecf7e6" strokeWidth="2" />
+    <path d="M177 240V173Q177 120 205 104" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="8" strokeLinecap="round" />
+    {scene.vessel === 'dome' ? <g><ellipse cx="280" cy="50" rx="18" ry="6" fill="#c2ab83" /><path d="M264 49V42Q280 34 296 42V49" fill="#b69c75" /></g> : <ellipse cx="280" cy="98" rx="85" ry="13" fill="none" stroke="#f1faeb" strokeWidth="4" />}
+      </g>
       <linearGradient id={`${id}-glass`} x1="0" x2="1">
         <stop stopColor="#ffffff" stopOpacity=".35" />
         <stop offset=".5" stopColor="#ffffff" stopOpacity=".03" />
@@ -47,7 +55,12 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
     <path d="M0 322H560M60 350H420" stroke="#fff" strokeOpacity=".15" />
     <ellipse cx="285" cy="319" rx="153" ry="16" fill="#26392a" opacity=".18" />
     <g className="diagram-model">
-    <path d={outline} fill={`url(#${id}-glass)`} stroke="#f6ffef" strokeWidth="3" />
+    {["left", "right"].map(side => <g key={side} className={`diagram-glass-${side}`}>
+      <g clipPath={`url(#${id}-${side})`}>
+        <use href={`#${id}-shell`} />
+        <path className="diagram-cut" d={scene.vessel === "dome" ? "M280 49V309" : "M280 86V314"} stroke="#e0f2e7" strokeWidth="3" />
+      </g>
+    </g>)}
     <g className="diagram-soil"><g clipPath={`url(#${id}-clip)`}>
       <path d="M120 279 Q280 245 440 279V340H120Z" fill="#644c34" />
       <path d="M120 294Q280 277 440 294V325H120Z" fill={accent} />
@@ -73,10 +86,7 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
       <g transform="translate(310 265)"><ellipse rx="13" ry="4" fill="#c0aa78"/><circle cy="-6" r="8" fill="#9f693e"/><path d="M-4 -5q2 -8 6 -3t-4 4M9 -1l3 -6" stroke="#543921" fill="none"/></g>
       <g transform="translate(246 266)"><circle cx="6" r="3" fill="#231e1a"/><ellipse rx="6" ry="4" fill="#c34932"/><path d="M-5 0h10m-7 -2h1m2 4h1" stroke="#38211a"/></g>
     </g>}
-    <path d={outline} fill="none" stroke="#ecf7e6" strokeWidth="2" />
-    <path d="M177 240V173Q177 120 205 104" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="8" strokeLinecap="round" />
     <ellipse cx="280" cy="310" rx="128" ry="10" fill="#73563d" />
-    {scene.vessel === 'dome' ? <g><ellipse cx="280" cy="50" rx="18" ry="6" fill="#c2ab83" /><path d="M264 49V42Q280 34 296 42V49" fill="#b69c75" /></g> : <ellipse cx="280" cy="98" rx="85" ry="13" fill="none" stroke="#f1faeb" strokeWidth="4" />}
     </g>
   </svg>;
 }

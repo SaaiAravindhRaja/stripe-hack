@@ -85,25 +85,35 @@ function buildLandscape(kit, textures) {
     side: T.FrontSide,
   });
   materials.set("glass", glass);
-  add(
-    new T.LatheGeometry(
-      new T.SplineCurve(profile.map(([x, y]) => new T.Vector2(x, dome ? y * 0.89 : y))).getPoints(72),
-      80,
-    ),
-    glass,
-    0,
-    0,
-    0,
-  ).renderOrder = 2;
-  const rim = add(
-    new T.TorusGeometry(dome ? 0.12 : 0.78, 0.015, 12, 80),
-    glass,
-    0,
-    dome ? 2.19 * 0.89 : 1.78,
-    0,
-  );
-  rim.rotation.x = Math.PI / 2;
-  if (dome) add(new T.SphereGeometry(0.088, 24, 16), glass, 0, 2.22 * 0.89, 0);
+  const glassAssembly = new T.Group();
+  layers.bowl.add(glassAssembly);
+  const contour = new T.SplineCurve(
+    profile.map(([x, y]) => new T.Vector2(x, dome ? y * .89 : y))
+  ).getPoints(72);
+  const glassHalves = [-1, 1].map(direction => {
+    const half = new T.Group();
+    glassAssembly.add(half);
+    layer = half;
+    const shell = new T.LatheGeometry(contour, 40, direction < 0 ? Math.PI : 0, Math.PI);
+    add(shell, glass, 0, 0, 0).renderOrder = 2;
+
+    const rim = new T.TorusGeometry(dome ? .12 : .78, .015, 12, 40, Math.PI);
+    rim.rotateZ(-direction * Math.PI / 2);
+    rim.rotateX(Math.PI / 2);
+    add(rim, glass, 0, dome ? 2.19 * .89 : 1.78, 0);
+    if (dome) {
+      const cap = new T.SphereGeometry(.088, 12, 16, direction * Math.PI / 2, Math.PI);
+      add(cap, glass, 0, 2.22 * .89, 0);
+    }
+    const edges = new T.Group();
+    half.add(edges);
+    layer = edges;
+    for (const side of [-1, 1]) {
+      const path = new T.CatmullRomCurve3(contour.map(point => new T.Vector3(0, point.y, side * point.x)));
+      add(new T.TubeGeometry(path, 52, .011, 6, false), glass, 0, 0, 0);
+    }
+    return { half, edges, direction };
+  });
   layer = layers.soil;
   const radius = dome ? 1 : 0.98;
   for (const [bottom, top, y, h] of [
@@ -277,6 +287,13 @@ function buildLandscape(kit, textures) {
   });
   return {
     group, layers,
+    splitGlass(spread, angle) {
+      glassAssembly.rotation.y = angle;
+      for (const { half, edges, direction } of glassHalves) {
+        half.position.x = direction * 1.15 * spread;
+        edges.visible = spread > .015;
+      }
+    },
     dispose() {
       group.traverse((node) => {
         if (node.isInstancedMesh) node.dispose();
@@ -389,6 +406,7 @@ export default function KitPreview({ kit }) {
       const { spread, lift } = pose.current;
       const layers = runtime.current.layers;
       if (!layers) return;
+      runtime.current.splitGlass(spread, runtime.current.splitAngle);
       layers.soil.position.y = 2.22 * spread;
       layers.plants.position.y = 2.88 * spread;
       layers.decor.position.y = 4.19 * spread;
@@ -400,7 +418,7 @@ export default function KitPreview({ kit }) {
       camera.updateProjectionMatrix();
       draw();
     }
-    runtime.current = { scene, draw, controls, camera, sun, rimLight, textures, positionLayers };
+    runtime.current = { scene, draw, controls, camera, sun, rimLight, textures, positionLayers, splitAngle: 0 };
     return () => {
       active = false;
       runtime.current = null;
@@ -423,6 +441,7 @@ export default function KitPreview({ kit }) {
       land = buildLandscape(kit, runtime.current.textures);
     scene.add(land.group);
     runtime.current.layers = land.layers;
+    runtime.current.splitGlass = land.splitGlass;
     land.layers.wildlife.visible = runtime.current.wildlife === true;
     runtime.current.positionLayers();
     return () => {
@@ -436,6 +455,7 @@ export default function KitPreview({ kit }) {
     view.wildlife = wildlife;
     view.layers.wildlife.visible = wildlife;
     const from = { ...pose.current };
+    if (exploded && from.spread === 0) view.splitAngle = view.controls.getAzimuthalAngle();
     const spread = Number(exploded), lift = Number(wildlife && exploded);
     const start = performance.now();
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
@@ -475,7 +495,7 @@ export default function KitPreview({ kit }) {
         className={"viewport" + (exploded ? " show-layers" : "")}
         ref={host}
         role="img"
-        aria-label={description + (exploded ? ", exploded view" : ", assembled view") + (wildlife ? ", with ladybird and snail" : "")}
+        aria-label={description + (exploded ? ", glass halves separated sideways, interior layers stacked vertically" : ", assembled view") + (wildlife ? ", with ladybird and snail" : "")}
         tabIndex={fallback ? -1 : 0}
         onKeyDown={(e) => {
           if (!["ArrowLeft", "ArrowRight"].includes(e.key) || !runtime.current)
