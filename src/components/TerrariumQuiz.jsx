@@ -60,7 +60,8 @@ const plantingPhotos = { fern: woodland, moss: minimal, fittonia: colourful };
 const lightExample = { photo: brightIndirect, caption: "A spot with bright, indirect light", edit: "Edit light answer" };
 const temperatureExample = { photo: warmRoom, caption: "A spot with steady room temperature", edit: "Edit temperature answer" };
 
-export default function TerrariumQuiz({ onChoose }) {
+export default function TerrariumQuiz({ onChoose, onReady }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
   const [answers, setAnswers] = useState({});
   const [step, setStep] = useState(0);
   const heading = useRef(null);

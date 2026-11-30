@@ -475,7 +475,7 @@ function buildLandscape(kit, textures) {
   };
 }
 
-export default function KitPreview({ kit }) {
+export default function KitPreview({ kit, onReady }) {
   const host = useRef(null),
     runtime = useRef(null);
   const [exploded, setExploded] = useState(false);
@@ -694,6 +694,7 @@ export default function KitPreview({ kit }) {
   const description = Object.keys(kit)
     .map((field) => options[field][kit[field]][0])
     .join(", ");
+  useEffect(() => { onReady?.(); }, [onReady]);
   return (
     <div className={"stage" + (dusk ? " dusk" : "")}>
       <div className="specimen" hidden={exploded}>

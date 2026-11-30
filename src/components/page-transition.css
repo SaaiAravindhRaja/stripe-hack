@@ -1,0 +1,43 @@
+.botanical-loader { color: #f0f2df; background: radial-gradient(ellipse at 50% 42%, #294934 0, #142d22 42%, #0b1c16 100%); display: grid; place-items: center; text-align: center; }
+.page-transition { position: fixed; inset: 0; z-index: 100; overflow: hidden; touch-action: none; }
+.page-transition[data-phase=covering] { animation: forest-cover .18s ease-out both; }
+.page-transition[data-phase=leaving] { animation: forest-unveil .36s ease-in-out both; pointer-events: none; }
+.loader-brand { position: absolute; top: max(28px, env(safe-area-inset-top)); left: 0; right: 0; font: 28px Georgia, serif; letter-spacing: -.05em; color: #edf1dbb3; }
+.loader-composition { padding: 50px 24px; }
+.loader-garden { width: 180px; height: 180px; position: relative; margin: 0 auto 28px; }
+.loader-garden svg { position: relative; width: 160px; height: 180px; z-index: 1; }
+.loader-orbit, .loader-halo { position: absolute; inset: 0; border: 1px solid #d6e7b51c; border-radius: 50%; }
+.loader-orbit { border-top-color: #d6e7b57a; animation: garden-orbit 5s linear infinite; }
+.loader-orbit::after { content: ''; position: absolute; width: 5px; height: 5px; top: 23px; right: 23px; border-radius: 50%; background: #dbeaba; box-shadow: 0 0 15px #dbeaba80; }
+.loader-halo { inset: -15px; border-color: #d6e7b50c; }
+.loader-vessel, .loader-stem { stroke: #dbe7bd; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; animation: garden-draw .75s ease both; }
+.loader-vessel { stroke: #dbe7bd66; }
+.loader-earth { stroke: #dbe7bd66; stroke-width: 1.5; stroke-linecap: round; }
+.loader-leaf { fill: #aec98c; transform-box: fill-box; transform-origin: bottom right; animation: leaf-unfurl .6s cubic-bezier(.2,.7,.25,1) both; }
+.leaf-two { fill: #d2e2ad; transform-origin: bottom left; animation-delay: .1s; }
+.leaf-three { fill: #91b477; animation-delay: .18s; }
+.leaf-four { fill: #dceac0; transform-origin: bottom left; animation-delay: .26s; }
+.loader-destination { margin: 0 0 15px; font: 10px/1.5 ui-monospace, monospace; letter-spacing: .17em; text-transform: uppercase; color: #cedbb7; }
+.loader-title { margin: 0; font: 400 clamp(35px, 4vw, 52px)/1.08 Georgia, serif; letter-spacing: -.04em; }
+.loader-title i { color: #c3d6a7; }
+.loader-track { width: 66px; height: 1px; margin: 28px auto 0; background: #dbe7bd25; overflow: hidden; }
+.loader-track span { display: block; width: 45%; height: 100%; background: #dbe7bd; animation: garden-progress 1.4s ease-in-out infinite; }
+.loader-footnote { position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); left: 0; right: 0; font: 9px ui-monospace, monospace; letter-spacing: .22em; color: #bfcea17a; }
+.botanical-loader-inline { position: relative; min-height: 440px; border-radius: 18px; }
+.botanical-loader-inline .loader-brand, .botanical-loader-inline .loader-footnote { display: none; }
+@keyframes forest-cover { from { opacity: 0; } to { opacity: 1; } }
+@keyframes forest-unveil { from { opacity: 1; } to { opacity: 0; transform: scale(1.025); } }
+@keyframes garden-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes leaf-unfurl { from { opacity: 0; transform: scale(.12) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes garden-orbit { to { transform: rotate(360deg); } }
+@keyframes garden-progress { from { transform: translateX(-110%); } to { transform: translateX(340%); } }
+@media (max-height: 600px) {
+  .loader-garden { width: 120px; height: 120px; margin-bottom: 14px; }
+  .loader-garden svg { width: 106px; height: 120px; }
+  .loader-title { font-size: 34px; }
+  .loader-composition { padding: 70px 20px; }
+  .loader-track { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition, .loader-orbit, .loader-track span, .loader-leaf, .loader-vessel, .loader-stem { animation: none !important; }
+}

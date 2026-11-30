@@ -14,6 +14,10 @@ The walkthrough autoplays and also supports native scrolling in both directions,
 
 The renderer loads asynchronously, caps its pixel ratio and renders on the browser’s animation frames and skips invisible image layers. Reduced motion presents a static opening with direct access to the studio and plant-selection journey. A photographic HTML fallback remains visible if imagery or WebGL fails. Hidden tabs pause rendering, and leaving the landing disposes its GPU resources. The studio uses its original interactive 3D model, illustrated fallback and keyboard controls.
 
+## Page transitions
+
+Navigating between the landing, studio and quiz uses a brief botanical loading screen: a leaf sprout unfurls in a glass bowl over a forest-green background. The outgoing page fades under the overlay before the destination mounts. The overlay waits for the destination renderer or its fallback, with a short minimum animation and an eight-second escape so navigation cannot stay blocked. The studio's lazy-loading placeholder uses the same artwork. Back/Forward navigation cancels stale transitions, controls behind the overlay are inert, and keyboard focus moves to the destination heading after the reveal. Reduced motion uses a static loading state with no minimum animation delay.
+
 ## Checkout
 
 The studio offers three editable landscapes and an optional footbridge or stone lantern. By default all 54 kits use sample SGD prices and an explicitly labelled demo checkout. Completing it collects no information and creates no order. For live sales, add the merchant's approved Stripe Payment Link and matching SGD price for each offered kit to src/domain/listings.json, then rebuild. For example the key for the default kit is bowl-fern-slate and its value has url and sgd fields. Add -bridge or -lantern to the key for a kit with a miniature. Each link must sell that exact configuration. Set delivery options and handle fulfilment in the merchant account. Only hosted checkout links belong in this public bundle.

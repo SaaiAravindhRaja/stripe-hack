@@ -8,6 +8,8 @@ import ForestMusic from "./components/ForestMusic.jsx";
 import TerrariumQuiz from "./components/TerrariumQuiz.jsx";
 import glasshouse from "./assets/astranium-glasshouse.svg";
 import LandingExperience from "./components/LandingExperience.jsx";
+import PageTransition from "./components/PageTransition.jsx";
+import usePageTransition from "./components/usePageTransition.js";
 
 const Preview = lazy(() => import("./components/KitPreview.jsx"));
 const landscapeImages = { "Fern crossing": fernCrossing, "Lantern garden": lanternGarden, "Veined grove": veinedGrove };
@@ -79,7 +81,7 @@ function Checkout({ kit, close }) {
   );
 }
 
-function Studio({ kit, setKit }) {
+function Studio({ kit, setKit, onReady }) {
   const [text, setText] = useState("");
   const [feedback, setFeedback] = useState("");
   const [checkout, setCheckout] = useState(false);
@@ -104,9 +106,9 @@ function Studio({ kit, setKit }) {
       </div>
       <div className="workspace">
         <Suspense
-          fallback={<div className="stage loading">Loading preview…</div>}
+          fallback={<PageTransition compact destination="#studio" />}
         >
-          <Preview kit={kit} />
+          <Preview kit={kit} onReady={onReady} />
         </Suspense>
         <div className="settings">
           <div className="kit-options">
@@ -202,7 +204,7 @@ export default function App() {
   const [dusk, setDusk] = useState(false);
   const [autoplay, setAutoplay] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [route, setRoute] = useState(location.hash);
+  const { route, transition, onReady } = usePageTransition();
   const studio = route === "#studio";
   const quiz = route === "#quiz";
   const [kit, setKit] = useState({ ...initialKit, miniature: "none" });
@@ -213,20 +215,13 @@ export default function App() {
     return () => preference.removeEventListener("change", update);
   }, []);
   useEffect(() => {
-    function navigate() {
-      setRoute(location.hash);
-      window.scrollTo(0, 0);
-    }
-    window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
-  }, []);
-  useEffect(() => {
     document.title = studio
       ? "Terrarium studio · Astranium"
       : quiz ? "Find your terrarium · Astranium" : "Astranium · Terrarium atelier";
   }, [studio, quiz]);
   return (
     <>
+      <div inert={Boolean(transition)} aria-busy={Boolean(transition)}>
       <header className={!studio && !quiz ? "forest-header cinematic-header" : undefined}>
         <a className="brand" href="#home" aria-label="Astranium home">
           <img className="mark" src={glasshouse} width="40" height="40" alt="" />
@@ -264,15 +259,17 @@ export default function App() {
         )}
       </header>
       {studio ? (
-        <Studio kit={kit} setKit={setKit} />
+        <Studio kit={kit} setKit={setKit} onReady={onReady} />
       ) : quiz ? (
-        <TerrariumQuiz onChoose={(recommendedKit) => {
+        <TerrariumQuiz onReady={onReady} onChoose={(recommendedKit) => {
           setKit({ ...recommendedKit, miniature: "none" });
           location.hash = "#studio";
         }} />
       ) : (
-        <LandingExperience dusk={dusk} autoplay={autoplay} />
+        <LandingExperience dusk={dusk} autoplay={autoplay} onReady={onReady} />
       )}
+      </div>
+      {transition && <PageTransition {...transition} />}
     </>
   );
 }
