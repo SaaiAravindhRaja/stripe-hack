@@ -136,69 +136,106 @@ figcaption b {
 .studio {
   padding: 28px 0 50px;
 }
-.studio-title a {
-  font-size: 13px;
-  color: #526058;
-}
 .studio-title h1 {
-  font-size: clamp(40px, 4.5vw, 72px);
-  letter-spacing: -0.055em;
-  margin: 12px 0 25px;
+  font-size: clamp(46px, 4.5vw, 74px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  margin: 0 0 25px;
 }
 .workspace {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: clamp(24px, 5vw, 84px);
+  grid-template-columns: minmax(0, 1.42fr) minmax(340px, 1fr);
+  gap: clamp(26px, 3.6vw, 68px);
   align-items: start;
 }
 .stage {
   position: relative;
-  background: radial-gradient(ellipse at 45% 42%, #f3f1df, #d9ddd0 75%);
-  border-radius: 4px;
-  overflow: hidden;
   isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 42% 30%, #89905e 0%, #475739 42%, #182e24 90%);
+  color: #fffde9;
 }
-.stage:before {
+.stage::before, .stage::after {
   content: "";
   position: absolute;
-  left: 22%;
-  right: 19%;
-  height: 7%;
-  bottom: 22%;
-  background: #4b4d35;
-  opacity: 0.23;
-  filter: blur(12px);
-  border-radius: 50%;
+  pointer-events: none;
   z-index: -1;
 }
-.viewport,
-.loading {
-  height: clamp(425px, 54vh, 680px);
+.stage::before {
+  inset: -16%;
+  background: url("./assets/woodland.webp") 18% 20% / 245% auto;
+  opacity: .28;
+  filter: blur(18px);
+  mix-blend-mode: soft-light;
 }
-.viewport canvas,
-.viewport svg {
+.stage::after {
+  left: 16%; right: 12%; bottom: 7%; height: 13%;
+  background: radial-gradient(ellipse, #08110be0, transparent 68%);
+  filter: blur(8px);
+}
+.stage.dusk {
+  background: radial-gradient(ellipse at 62% 32%, #647685, #334856 46%, #18272f 88%);
+}
+.specimen {
+  position: absolute;
+  top: 24px; left: 26px;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+  text-shadow: 0 1px 8px #102216b3;
+}
+.specimen span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.specimen strong {
+  font: italic clamp(24px, 2.3vw, 38px)/1 Georgia, serif;
+  letter-spacing: -.045em;
+}
+.viewport, .loading {
+  height: clamp(450px, 61vh, 700px);
+}
+.viewport canvas, .viewport svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.viewport canvas {
-  cursor: grab;
+.viewport canvas { cursor: grab; }
+.viewport canvas:active { cursor: grabbing; }
+.viewport:has(svg) {
+  padding: 62px 6% 42px;
 }
-.viewport canvas:active {
-  cursor: grabbing;
+.viewport svg > rect, .viewport svg > circle, .viewport svg > path:nth-of-type(-n+2) {
+  opacity: 0;
 }
-.stage-note {
-  position: absolute;
-  bottom: 15px;
-  left: 20px;
-  color: #4d5c4a;
+.stage-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px 18px;
+  gap: 6px;
+}
+.stage-note { font-size: 12px; color: #f2f3e3; }
+.light-switch {
+  display: inline-flex;
+  border-radius: 24px;
+  background: #15241ece;
+  border: 1px solid #ffffff47;
+  padding: 3px;
+}
+.light-switch button {
+  background: transparent;
+  color: #f9f9ee;
+  border: none;
+  padding: 8px 11px;
+  border-radius: 20px;
   font-size: 12px;
-  pointer-events: none;
 }
-.settings {
-  padding: 0 0 10px;
-  max-width: 600px;
-}
+.light-switch button[aria-pressed=true] { color: #233428; background: #f4f2de; }
+.settings { padding: 4px 0 10px; max-width: 600px; }
 .settings label,
 legend {
   font-size: 14px;
@@ -363,4 +400,51 @@ dl div {
   .primary {
     padding: 14px 17px;
   }
+}
+
+.settings form { margin-bottom: 22px; }
+.settings label { font: 26px/1.15 Georgia, serif; letter-spacing: -.045em; }
+.settings .prompt {
+  border-radius: 10px;
+  border-color: #bdc4b5;
+  padding: 12px;
+  background: #fdfdf9;
+}
+.prompt button { border-radius: 6px; background: #344d34; color: white; }
+.prompt button:disabled { background: #e9ece2; opacity: 1; color: #596453; }
+.inspiration { display: flex; flex-wrap: wrap; gap: 6px; }
+.inspiration button {
+  background: transparent; border: 0; border-bottom: 1px solid #c4cbb9;
+  min-height: 30px; padding: 0 4px; color: #4e6549; font-size: 12px;
+}
+.inspiration button:hover { color: #142d19; border-color: currentColor; }
+.settings small[role=status]:not(:empty) { display: block; margin-top: 8px; }
+.settings .choices { gap: 6px; }
+.choices button {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: 8px; min-height: 42px; padding: 7px 9px;
+}
+.choices button:hover { border-color: #70836e; }
+.choices button[aria-pressed=true] { background: #e8edde; box-shadow: inset 0 0 0 1px #4c664e; }
+.swatch {
+  flex: none; display: inline-block; width: 20px; height: 20px;
+  border-radius: 50%; box-shadow: inset 0 0 0 1px #31462d42;
+}
+.swatch.bowl, .swatch.dome {
+  background: linear-gradient(110deg, #a5b7a7, #f6fff4 29%, #c5d2c5 53%, #eef4e9 68%, #96a995);
+}
+.swatch.bowl { height: 15px; border-radius: 4px 4px 12px 12px; }
+.swatch.dome { height: 18px; border-radius: 12px 12px 3px 3px; }
+.swatch.fern { background: repeating-linear-gradient(42deg, #456340 0 2px, #8fa873 3px 5px); }
+.swatch.moss { background: radial-gradient(circle at 36% 27%, #bfca83, #6d8947 52%, #476142); }
+.swatch.fittonia { background: repeating-linear-gradient(139deg, #668367 0 4px, #daa99d 5px, #57805c 6px); }
+.swatch.slate { background: linear-gradient(142deg, #99a19e, #4c5756 45%, #7e8987 70%, #51595c); }
+.swatch.sand { background: radial-gradient(ellipse at 35% 35%, #f5e2b1, #d1b98b 80%); }
+.swatch.bark { background: repeating-linear-gradient(117deg, #7f604a 0 3px, #a17b5d 4px, #684e3d 6px); }
+.purchase .primary { border-radius: 30px; }
+@media (max-width: 760px) {
+  .specimen { top: 16px; left: 17px; }
+  .stage-tools { padding: 0 12px 12px; }
+  .stage-note { font-size: 11px; }
+  .studio-title h1 { margin-top: 0; }
 }

@@ -92,8 +92,7 @@ function Studio({ kit, setKit }) {
   return (
     <main className="studio">
       <div className="studio-title">
-        <a href="#home">← Home</a>
-        <h1>Terrarium studio</h1>
+        <h1>Terrarium <i>studio.</i></h1>
       </div>
       <div className="workspace">
         <Suspense
@@ -127,10 +126,17 @@ function Studio({ kit, setKit }) {
                 Apply
               </button>
             </div>
-            <small role="status">
-              {feedback ||
-                "Describe a style like “pretty” or “woodland”, or name the parts you want."}
-            </small>
+            <div className="inspiration" aria-label="Try a design">
+              {["Woodland", "Calm", "Elegant"].map((style) => (
+                <button type="button" key={style} onClick={() => {
+                  setText(style);
+                  const result = configure(style, kit);
+                  setKit(result.kit);
+                  setFeedback("Applied " + result.applied.join(", ").toLowerCase() + ".");
+                }}>{style} <span aria-hidden="true">↗</span></button>
+              ))}
+            </div>
+            <small role="status">{feedback}</small>
           </form>
           {Object.entries(options).map(([field, values]) => (
             <fieldset key={field}>
@@ -145,7 +151,7 @@ function Studio({ kit, setKit }) {
                       setFeedback("");
                     }}
                   >
-                    {name}
+                    <span aria-hidden="true" className={"swatch " + id} />{name}
                   </button>
                 ))}
               </div>

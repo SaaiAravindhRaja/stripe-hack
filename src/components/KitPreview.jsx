@@ -24,6 +24,13 @@ function buildLandscape(kit) {
     group.add(mesh);
     return mesh;
   }
+  for (const [radius, height, y, colour] of [
+    [1.21, 0.12, -0.085, "#494a43"],
+    [1.18, 0.018, -0.153, "#aa8e5b"],
+    [1.13, 0.05, -0.187, "#33352f"],
+  ]) {
+    add(new T.CylinderGeometry(radius, radius, height, 96), material(colour), 0, y, 0);
+  }
   const dome = kit.vessel === "dome";
   const profile = dome
     ? [
@@ -50,13 +57,21 @@ function buildLandscape(kit) {
   const glass = new T.MeshPhysicalMaterial({
     color: 0xe4f3ea,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.12,
     metalness: 0.18,
     roughness: 0.05,
     clearcoat: 1,
     side: T.DoubleSide,
     depthWrite: false,
   });
+  glass.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `float edge = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+       diffuseColor.a *= 0.22 + 1.8 * pow(edge, 2.0);
+       #include <opaque_fragment>`,
+    );
+  };
   materials.set("glass", glass);
   add(
     new T.LatheGeometry(
@@ -69,7 +84,7 @@ function buildLandscape(kit) {
     0,
   ).renderOrder = 2;
   const rim = add(
-    new T.TorusGeometry(dome ? 0.12 : 0.78, 0.025, 12, 80),
+    new T.TorusGeometry(dome ? 0.12 : 0.78, 0.015, 12, 80),
     material("#acc3b9"),
     0,
     dome ? 2.19 : 1.78,
@@ -88,7 +103,22 @@ function buildLandscape(kit) {
   const random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const stone = new T.IcosahedronGeometry(1, 1);
-  const leaf = new T.SphereGeometry(1, 10, 6);
+  const leaf = new T.BufferGeometry();
+  const blade = [];
+  const faces = [];
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    const width = 0.015 + Math.sin(Math.PI * t) ** 0.9;
+    const bend = Math.sin(Math.PI * t) * 0.75;
+    blade.push(-width, bend, t * 2 - 1, 0, bend + width * 0.42, t * 2 - 1, width, bend, t * 2 - 1);
+    if (i < 8) {
+      const a = i * 3;
+      faces.push(a, a+3, a+1, a+1, a+3, a+4, a+1, a+4, a+2, a+2, a+4, a+5);
+    }
+  }
+  leaf.setAttribute("position", new T.Float32BufferAttribute(blade, 3));
+  leaf.setIndex(faces);
+  leaf.computeVertexNormals();
   const batches = new Map();
   const dummy = new T.Object3D();
   function scatter(geo, colour, x, y, z, sx, sy, sz, rx, ry, rz) {
@@ -100,7 +130,12 @@ function buildLandscape(kit) {
     dummy.updateMatrix();
     batches.get(key).matrices.push(dummy.matrix.clone());
   }
-  for (let i = 0; i < 1400; i++) {
+  const moundHeight = (x, z) => {
+    const hills = [[-0.47, 0.10, 0.32], [0.26, -0.43, 0.26], [0.55, 0.22, 0.16]];
+    return hills.reduce((height, [cx, cz, peak]) =>
+      height + peak * Math.exp(-((x-cx)**2 + (z-cz)**2) / 0.072), 0);
+  };
+  for (let i = 0; i < 1900; i++) {
     const angle = random() * Math.PI * 2,
       r = Math.sqrt(random()) * 0.91;
     const x = Math.cos(angle) * r,
@@ -118,7 +153,7 @@ function buildLandscape(kit) {
       stone,
       c[i % c.length],
       x,
-      0.37 + (clearing ? 0 : 0.065 * (1 - r)),
+      0.37 + moundHeight(x, z) + (clearing ? 0 : 0.025 * (1 - r)),
       z,
       size,
       size * (clearing ? 0.48 : 0.8),
@@ -141,12 +176,12 @@ function buildLandscape(kit) {
         const path = (t) =>
           new T.Vector3(
             ox + Math.sin(a) * 0.55 * h * t * t,
-            0.4 + h * (t - 0.26 * t * t),
+            0.42 + moundHeight(ox, oz) + h * (t - 0.26 * t * t),
             oz + Math.cos(a) * 0.55 * h * t * t,
           );
         const curve = new T.QuadraticBezierCurve3(
           path(0),
-          new T.Vector3(ox, 0.4 + h * 0.52, oz),
+          new T.Vector3(ox, 0.42 + moundHeight(ox, oz) + h * 0.52, oz),
           path(1),
         );
         add(
@@ -166,24 +201,31 @@ function buildLandscape(kit) {
               leaf,
               fern
                 ? ["#407241", "#598543", "#698d4b"][i % 3]
-                : ["#506a47", "#627f56"][i % 2],
+                : ["#578456", "#779060", "#637a55"][i % 3],
               p.x + Math.sin(dir) * len * 0.7,
               p.y + 0.02,
               p.z + Math.cos(dir) * len * 0.7,
-              fern ? 0.026 : len * 0.56,
+              fern ? len * 0.33 : len * 0.56,
               0.018,
               len,
               -0.25,
               dir,
               0,
             );
+            if (!fern) {
+              scatter(leaf, "#e2bfad", p.x + Math.sin(dir) * len * 0.7,
+                p.y + 0.037, p.z + Math.cos(dir) * len * 0.7,
+                0.006, 0.004, len * 0.86, -0.25, dir, 0);
+            }
           }
         }
       }
     }
   }
   for (const { geo, colour, matrices } of batches.values()) {
-    const mesh = new T.InstancedMesh(geo, material(colour), matrices.length);
+    const surface = material(colour);
+    if (geo === leaf) surface.side = T.DoubleSide;
+    const mesh = new T.InstancedMesh(geo, surface, matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     group.add(mesh);
     geometries.add(geo);
@@ -195,7 +237,7 @@ function buildLandscape(kit) {
         if (node.isInstancedMesh) node.dispose();
       });
       geometries.forEach((g) => g.dispose());
-      leaf.dispose();
+      if (!geometries.has(leaf)) leaf.dispose();
       materials.forEach((m) => m.dispose());
     },
   };
@@ -204,6 +246,7 @@ function buildLandscape(kit) {
 export default function KitPreview({ kit }) {
   const host = useRef(null),
     runtime = useRef(null);
+  const [dusk, setDusk] = useState(false);
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
     const el = host.current;
@@ -228,11 +271,14 @@ export default function KitPreview({ kit }) {
     const sun = new T.DirectionalLight(0xfff5de, 1.55);
     sun.position.set(-3, 5, 3);
     scene.add(sun);
+    const rimLight = new T.DirectionalLight(0xd1edff, 2.4);
+    rimLight.position.set(2, 3, -3);
+    scene.add(rimLight);
     renderer.toneMapping = T.ACESFilmicToneMapping;
     el.append(renderer.domElement);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 1, 0);
+    controls.target.set(0, 0.90, 0);
     controls.enableZoom = false;
     controls.enablePan = false;
     controls.maxPolarAngle = Math.PI * 0.49;
@@ -245,12 +291,13 @@ export default function KitPreview({ kit }) {
         h = el.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(16.7)) / Math.min(1, camera.aspect)));
       camera.updateProjectionMatrix();
       draw();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(el);
-    runtime.current = { scene, draw, controls, camera };
+    runtime.current = { scene, draw, controls, camera, sun, rimLight };
     return () => {
       runtime.current = null;
       observer.disconnect();
@@ -272,11 +319,24 @@ export default function KitPreview({ kit }) {
       land.dispose();
     };
   }, [kit]);
+  useEffect(() => {
+    if (!runtime.current) return;
+    const { sun, rimLight, draw } = runtime.current;
+    sun.color.set(dusk ? 0xc7dbff : 0xffedc8);
+    sun.intensity = dusk ? 0.8 : 2.1;
+    rimLight.color.set(dusk ? 0xb4caff : 0xffe4ae);
+    rimLight.intensity = dusk ? 3.0 : 1.7;
+    draw();
+  }, [dusk]);
   const description = Object.keys(kit)
     .map((field) => options[field][kit[field]][0])
     .join(", ");
   return (
-    <div className="stage">
+    <div className={"stage" + (dusk ? " dusk" : "")}>
+      <div className="specimen">
+        <span>{options.vessel[kit.vessel][0]}</span>
+        <strong>{options.plant[kit.plant][0]}</strong>
+      </div>
       <div
         className="viewport"
         ref={host}
@@ -301,7 +361,7 @@ export default function KitPreview({ kit }) {
         {fallback && (
           <TerrariumPreview
             scene={{
-              theme: "nordic",
+              theme: dusk ? "dusk" : "studio",
               vessel: kit.vessel,
               planting: kit.plant === "fittonia" ? "veins" : kit.plant,
               accent: kit.ground === "slate" ? "stone" : kit.ground,
@@ -310,9 +370,18 @@ export default function KitPreview({ kit }) {
           />
         )}
       </div>
+      <div className="stage-tools">
       <span className="stage-note">
         {fallback ? "Illustrated preview" : "Drag to rotate · ← →"}
       </span>
+      <div className="light-switch" role="group" aria-label="Preview lighting">
+        {["Daylight", "Dusk"].map((name, index) => (
+          <button key={name} aria-pressed={dusk === Boolean(index)} onClick={() => setDusk(Boolean(index))}>
+            <span aria-hidden="true">{index ? "☾" : "☼"}</span> {name}
+          </button>
+        ))}
+      </div>
+      </div>
     </div>
   );
 }
