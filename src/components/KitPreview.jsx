@@ -1,3 +1,4 @@
+import "./assembly.css";
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -10,6 +11,13 @@ import { options } from "../domain/kit.js";
 
 function buildLandscape(kit, textures) {
   const group = new T.Group();
+  const layers = Object.fromEntries(["bowl", "soil", "plants", "decor", "wildlife"].map(name => {
+    const layer = new T.Group();
+    layer.name = name;
+    group.add(layer);
+    return [name, layer];
+  }));
+  let layer = layers.bowl;
   const geometries = new Set();
   const materials = new Map();
   function material(colour) {
@@ -24,7 +32,7 @@ function buildLandscape(kit, textures) {
     geometries.add(geometry);
     const mesh = new T.Mesh(geometry, surface);
     mesh.position.set(x, y, z);
-    group.add(mesh);
+    layer.add(mesh);
     return mesh;
   }
   function textured(key, tint, bumpScale) {
@@ -96,6 +104,7 @@ function buildLandscape(kit, textures) {
   );
   rim.rotation.x = Math.PI / 2;
   if (dome) add(new T.SphereGeometry(0.088, 24, 16), glass, 0, 2.22 * 0.89, 0);
+  layer = layers.soil;
   const radius = dome ? 1 : 0.98;
   for (const [bottom, top, y, h] of [
     [dome ? 0.97 : 0.69, dome ? 1 : 0.82, 0.08, 0.14],
@@ -127,8 +136,8 @@ function buildLandscape(kit, textures) {
   const batches = new Map();
   const dummy = new T.Object3D();
   function scatter(geo, colour, x, y, z, sx, sy, sz, rx, ry, rz) {
-    const key = geo.uuid + colour;
-    if (!batches.has(key)) batches.set(key, { geo, colour, matrices: [] });
+    const key = layer.name + geo.uuid + colour;
+    if (!batches.has(key)) batches.set(key, { layer, geo, colour, matrices: [] });
     dummy.position.set(x, y, z);
     dummy.scale.set(sx, sy, sz);
     dummy.rotation.set(rx, ry, rz);
@@ -136,10 +145,14 @@ function buildLandscape(kit, textures) {
     batches.get(key).matrices.push(dummy.matrix.clone());
   }
   const bed = buildBed(radius, textured("moss", "#99b565", 0.019), textured(kit.ground, kit.ground === "sand" ? "#ffedcd" : "#b7ac9d", 0.022));
-  group.add(bed);
+  layers.plants.add(bed);
   geometries.add(bed.geometry);
   const tuft = mossTuft();
-  populateBed(random, scatter, stone, tuft, kit.ground);
+  populateBed(random, (geometry, ...args) => {
+    layer = geometry === tuft ? layers.plants : layers.decor;
+    scatter(geometry, ...args);
+  }, stone, tuft, kit.ground);
+  layer = layers.soil;
   const flecks = ["#92704f","#715639","#8a8571","#4b3828","#43372b"];
   for (let i = 0; i < 1700; i++) {
     const theta = random() * Math.PI * 2, y = .025 + random() * .315;
@@ -149,6 +162,7 @@ function buildLandscape(kit, textures) {
     scatter(stone, flecks[i%5], r*Math.cos(theta), y, r*Math.sin(theta),
       size,size*(.4+random()*.45),size,random(),theta,random());
   }
+  layer = layers.decor;
   for (const [x,z,scale,tilt] of [[-.39,-.27,.33,-.24],[-.10,-.38,.23,.40],[.43,.03,.15,-.15]]) {
     const shape = new T.IcosahedronGeometry(1,2);
     const points = shape.getAttribute("position");
@@ -162,6 +176,7 @@ function buildLandscape(kit, textures) {
     rock.scale.set(scale,scale*.94,scale*.66);
     rock.rotation.set(.24, x*6, tilt);
   }
+  layer = layers.plants;
   if (kit.plant !== "moss") {
     const fern = kit.plant === "fern";
     for (const [ox, oz, height] of [
@@ -221,14 +236,39 @@ function buildLandscape(kit, textures) {
       }
     }
   }
-  for (const { geo, colour, matrices } of batches.values()) {
+  for (const { layer, geo, colour, matrices } of batches.values()) {
     const surface = material(colour);
     if (geo === leaf || geo === tuft) surface.side = T.DoubleSide;
     if (geo === tuft) surface.vertexColors = true;
     const mesh = new T.InstancedMesh(geo, surface, matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
-    group.add(mesh);
+    layer.add(mesh);
     geometries.add(geo);
+  }
+  layer = layers.wildlife;
+  const oval = new T.SphereGeometry(1, 18, 12);
+  function body(colour, x, y, z, sx, sy, sz) {
+    const mesh = add(oval, material(colour), x, y, z);
+    mesh.scale.set(sx, sy, sz);
+    return mesh;
+  }
+  const snailY = bedHeight(.42, .48);
+  body("#a39872", .42, snailY+.026, .48, .135, .034, .053);
+  body("#895d35", .40, snailY+.094, .48, .088, .089, .063);
+  const coil = new T.CatmullRomCurve3(Array.from({length: 40}, (_, i) => {
+    const a = i * .28, r = .004 + i * .0016;
+    return new T.Vector3(.40+r*Math.cos(a), snailY+.094+r*Math.sin(a), .48+.062*Math.sqrt(1-(r/.088)**2));
+  }));
+  add(new T.TubeGeometry(coil, 40, .005, 5, false), material("#ccb183"), 0, 0, 0);
+  for (const side of [-1, 1]) {
+    body("#80785b", .536, snailY+.063, .48+side*.022, .007, .035, .007).rotation.z = -.32;
+    body("#393629", .546, snailY+.095, .48+side*.022, .009,.009,.009);
+  }
+  const bugY = bedHeight(-.28, .46);
+  body("#29231d", -.28, bugY+.034, .51, .044,.038,.043);
+  for (const side of [-1, 1]) {
+    body("#ac3824", -.28+side*.029, bugY+.045, .45, .032,.046,.076);
+    for (const dz of [-.028,.023]) body("#251e18", -.28+side*.033, bugY+.088, .45+dz,.009,.004,.01);
   }
   group.traverse((mesh) => {
     if (!mesh.isMesh || mesh.material === glass) return;
@@ -236,7 +276,7 @@ function buildLandscape(kit, textures) {
     mesh.castShadow = !mesh.isInstancedMesh || mesh.geometry === leaf;
   });
   return {
-    group,
+    group, layers,
     dispose() {
       group.traverse((node) => {
         if (node.isInstancedMesh) node.dispose();
@@ -251,6 +291,9 @@ function buildLandscape(kit, textures) {
 export default function KitPreview({ kit }) {
   const host = useRef(null),
     runtime = useRef(null);
+  const [exploded, setExploded] = useState(false);
+  const [wildlife, setWildlife] = useState(false);
+  const pose = useRef({ spread: 0, lift: 0 });
   const [dusk, setDusk] = useState(false);
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
@@ -318,7 +361,18 @@ export default function KitPreview({ kit }) {
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.minPolarAngle = 0.35;
     controls.update();
-    const draw = () => renderer.render(scene, camera);
+    const anchor = new T.Vector3();
+    const labelHeights = { bowl: .85, soil: .20, plants: .64, decor: .55, wildlife: .54 };
+    const draw = () => {
+      renderer.render(scene, camera);
+      const layers = runtime.current?.layers;
+      if (!layers || !el.classList.contains("show-layers")) return;
+      for (const label of el.querySelectorAll("[data-layer]")) {
+        const name = label.dataset.layer;
+        anchor.set(0, layers[name].position.y + labelHeights[name], 0).project(camera);
+        label.style.top = ((1 - anchor.y) * 50) + "%";
+      }
+    };
     controls.addEventListener("change", draw);
     const resize = () => {
       const w = el.clientWidth,
@@ -331,7 +385,22 @@ export default function KitPreview({ kit }) {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(el);
-    runtime.current = { scene, draw, controls, camera, sun, rimLight, textures };
+    function positionLayers() {
+      const { spread, lift } = pose.current;
+      const layers = runtime.current.layers;
+      if (!layers) return;
+      layers.soil.position.y = 2.22 * spread;
+      layers.plants.position.y = 2.88 * spread;
+      layers.decor.position.y = 4.19 * spread;
+      layers.wildlife.position.y = 4.98 * spread;
+      const targetY = .9 + 1.52 * spread + .39 * lift;
+      camera.position.y += targetY - controls.target.y;
+      controls.target.y = targetY;
+      camera.zoom = 1 / (1 + 1.13 * spread + .31 * lift);
+      camera.updateProjectionMatrix();
+      draw();
+    }
+    runtime.current = { scene, draw, controls, camera, sun, rimLight, textures, positionLayers };
     return () => {
       active = false;
       runtime.current = null;
@@ -350,15 +419,38 @@ export default function KitPreview({ kit }) {
   }, []);
   useEffect(() => {
     if (!runtime.current) return;
-    const { scene, draw } = runtime.current,
+    const { scene } = runtime.current,
       land = buildLandscape(kit, runtime.current.textures);
     scene.add(land.group);
-    draw();
+    runtime.current.layers = land.layers;
+    land.layers.wildlife.visible = runtime.current.wildlife === true;
+    runtime.current.positionLayers();
     return () => {
       scene.remove(land.group);
       land.dispose();
     };
   }, [kit]);
+  useEffect(() => {
+    const view = runtime.current;
+    if (!view) return;
+    view.wildlife = wildlife;
+    view.layers.wildlife.visible = wildlife;
+    const from = { ...pose.current };
+    const spread = Number(exploded), lift = Number(wildlife && exploded);
+    const start = performance.now();
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
+    let frame;
+    function animate(now) {
+      const t = duration ? Math.min(1, (now-start)/duration) : 1;
+      const ease = t*t*(3-2*t);
+      pose.current = { spread: from.spread+(spread-from.spread)*ease, lift: from.lift+(lift-from.lift)*ease };
+      view.positionLayers();
+      if (t < 1) frame = requestAnimationFrame(animate);
+    }
+    if (from.spread === spread && from.lift === lift) view.draw();
+    else animate(start);
+    return () => cancelAnimationFrame(frame);
+  }, [exploded, wildlife]);
   useEffect(() => {
     if (!runtime.current) return;
     const { sun, rimLight, draw, scene } = runtime.current;
@@ -375,15 +467,15 @@ export default function KitPreview({ kit }) {
     .join(", ");
   return (
     <div className={"stage" + (dusk ? " dusk" : "")}>
-      <div className="specimen">
+      <div className="specimen" hidden={exploded}>
         <span>{options.vessel[kit.vessel][0]}</span>
         <strong>{options.plant[kit.plant][0]}</strong>
       </div>
       <div
-        className="viewport"
+        className={"viewport" + (exploded ? " show-layers" : "")}
         ref={host}
         role="img"
-        aria-label={description}
+        aria-label={description + (exploded ? ", exploded view" : ", assembled view") + (wildlife ? ", with ladybird and snail" : "")}
         tabIndex={fallback ? -1 : 0}
         onKeyDown={(e) => {
           if (!["ArrowLeft", "ArrowRight"].includes(e.key) || !runtime.current)
@@ -400,8 +492,13 @@ export default function KitPreview({ kit }) {
           controls.update();
         }}
       >
+        {exploded && !fallback && <div className="layer-labels" aria-hidden="true">
+          {Object.entries({ bowl: kit.vessel === "dome" ? "Dome" : "Bowl", soil: "Soil", plants: "Plants", decor: "Decorations", ...(wildlife ? { wildlife: "Wildlife" } : {}) }).map(([key, label]) =>
+            <span key={key} data-layer={key}>{label}</span>
+          )}
+        </div>}
         {fallback && (
-          <TerrariumPreview
+          <TerrariumPreview exploded={exploded} wildlife={wildlife}
             scene={{
               theme: dusk ? "dusk" : "studio",
               vessel: kit.vessel,
@@ -411,6 +508,17 @@ export default function KitPreview({ kit }) {
             }}
           />
         )}
+      </div>
+      <div className="assembly-controls">
+        <div className="assembly-row">
+          <button className="assembly-toggle" aria-pressed={exploded} onClick={() => setExploded(!exploded)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+            Exploded view
+          </button>
+          <label><input type="checkbox" checked={wildlife} onChange={event => setWildlife(event.target.checked)} /> Preview wildlife</label>
+        </div>
+        {exploded && <p aria-live="polite">Base to top · {kit.vessel === "dome" ? "Glass dome" : "Bowl"} → Soil → Forest / plants → Decorations{wildlife ? " → Wildlife" : ""}</p>}
+        {wildlife && <small>Ladybird and snail · preview only</small>}
       </div>
       <div className="stage-tools">
       <span className="stage-note">

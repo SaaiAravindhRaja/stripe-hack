@@ -20,7 +20,7 @@ function Foliage({ kind }) {
   ));
 }
 
-export default function TerrariumPreview({ scene }) {
+export default function TerrariumPreview({ scene, exploded = false, wildlife = false }) {
   const id = useId().replaceAll(':', '');
   const theme = themes[scene.theme];
   const growth = growthAt(scene.week);
@@ -30,7 +30,7 @@ export default function TerrariumPreview({ scene }) {
     : 'M195 98 Q280 78 365 98 L365 127 C465 225 409 314 280 314 C151 314 95 225 195 127Z';
   const accent = { stone: '#9caaa0', sand: '#d6c69d', bark: '#76513b' }[scene.accent];
 
-  return <svg viewBox="0 0 560 370" role="img" aria-labelledby={`${id}-title`}>
+  return <svg className={exploded ? "diagram exploded" : "diagram"} viewBox="0 0 560 370" role="img" aria-labelledby={`${id}-title`}>
     <title id={`${id}-title`}>{description}</title>
     <defs>
       <clipPath id={`${id}-clip`}><path d={outline} /></clipPath>
@@ -46,26 +46,37 @@ export default function TerrariumPreview({ scene }) {
     <rect y="303" width="560" height="67" fill={theme.shelf} />
     <path d="M0 322H560M60 350H420" stroke="#fff" strokeOpacity=".15" />
     <ellipse cx="285" cy="319" rx="153" ry="16" fill="#26392a" opacity=".18" />
+    <g className="diagram-model">
     <path d={outline} fill={`url(#${id}-glass)`} stroke="#f6ffef" strokeWidth="3" />
-    <g clipPath={`url(#${id}-clip)`}>
+    <g className="diagram-soil"><g clipPath={`url(#${id}-clip)`}>
       <path d="M120 279 Q280 245 440 279V340H120Z" fill="#644c34" />
       <path d="M120 294Q280 277 440 294V325H120Z" fill={accent} />
       <path d="M130 307H430" stroke="#493e30" strokeWidth="7" strokeDasharray="7 5" />
+    </g></g>
+    <g className="diagram-plants"><g clipPath={`url(#${id}-clip)`}>
       <ellipse cx="283" cy="281" rx="117" ry="23" fill="#385b36" />
       {Array.from({ length: 12 }, (_, i) => <g key={i} transform={`translate(${175 + i * 19} ${273 + (i % 3) * 6}) scale(${growth.scale})`}>
         <ellipse rx={18 + (i % 3) * 5} ry={13 + (i % 2) * 7} fill={i % 2 ? '#719444' : '#527c3b'} />
         <path d="M-7 -5l2 -4M0 -4l2 -5M8 -3l2 -4" stroke="#a3b96c" strokeWidth="2" />
       </g>)}
       <Foliage kind={scene.planting} />
+    </g></g>
+    <g className="diagram-decor">
       <g fill={accent} stroke="#fff" strokeOpacity=".2">
         <ellipse cx="330" cy="284" rx="26" ry="10" />
         <ellipse cx="347" cy="275" rx="16" ry="9" />
         <ellipse cx="240" cy="293" rx="18" ry="7" />
       </g>
     </g>
+
+    {wildlife && <g className="diagram-wildlife">
+      <g transform="translate(310 265)"><ellipse rx="13" ry="4" fill="#c0aa78"/><circle cy="-6" r="8" fill="#9f693e"/><path d="M-4 -5q2 -8 6 -3t-4 4M9 -1l3 -6" stroke="#543921" fill="none"/></g>
+      <g transform="translate(246 266)"><circle cx="6" r="3" fill="#231e1a"/><ellipse rx="6" ry="4" fill="#c34932"/><path d="M-5 0h10m-7 -2h1m2 4h1" stroke="#38211a"/></g>
+    </g>}
     <path d={outline} fill="none" stroke="#ecf7e6" strokeWidth="2" />
     <path d="M177 240V173Q177 120 205 104" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="8" strokeLinecap="round" />
     <ellipse cx="280" cy="310" rx="128" ry="10" fill="#73563d" />
     {scene.vessel === 'dome' ? <g><ellipse cx="280" cy="50" rx="18" ry="6" fill="#c2ab83" /><path d="M264 49V42Q280 34 296 42V49" fill="#b69c75" /></g> : <ellipse cx="280" cy="98" rx="85" ry="13" fill="none" stroke="#f1faeb" strokeWidth="4" />}
+    </g>
   </svg>;
 }

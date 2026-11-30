@@ -1,0 +1,66 @@
+.assembly-controls {
+  margin: 0 16px 14px;
+  padding: 12px 14px;
+  background: #172a22eb;
+  border: 1px solid #f9f5dd3b;
+  border-radius: 11px;
+}
+.assembly-row, .assembly-toggle, .assembly-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.assembly-row { justify-content: space-between; flex-wrap: wrap; }
+.assembly-toggle {
+  border: 1px solid #f3f0d780;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  background: transparent;
+  color: inherit;
+}
+.assembly-toggle[aria-pressed="true"] { background: #f4f2de; color: #233428; }
+.assembly-row label { font-size: 13px; cursor: pointer; padding-block: 6px; }
+.assembly-row input { accent-color: #97ba84; }
+.assembly-controls p, .assembly-controls small {
+  display: block;
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e0e4d2;
+}
+.diagram-model, .diagram-soil, .diagram-plants, .diagram-decor, .diagram-wildlife {
+  transition: transform .8s ease-in-out;
+}
+.diagram-model { transform-origin: 280px 326px; }
+.exploded .diagram-model { transform: scale(.5); }
+.exploded .diagram-soil { transform: translateY(-278px); }
+.exploded .diagram-plants { transform: translateY(-340px); }
+.exploded .diagram-decor { transform: translateY(-530px); }
+.exploded .diagram-wildlife { transform: translateY(-565px); }
+@media (prefers-reduced-motion: reduce) {
+  .diagram g { transition: none; }
+}
+.viewport { position: relative; }
+.specimen[hidden] { display: none; }
+.layer-labels { position: absolute; inset: 0; pointer-events: none; }
+.layer-labels span {
+  position: absolute;
+  left: 66%;
+  transform: translateY(-50%);
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: #fffdec;
+  background: #192b21e8;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.layer-labels span::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: clamp(7px, 1vw, 16px);
+  border-top: 1px solid #fff9d8bb;
+}
