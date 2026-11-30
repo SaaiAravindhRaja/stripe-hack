@@ -6,13 +6,13 @@ A minimal terrarium storefront. The landing page opens a separate studio at `#st
 
 Use Node 20.19+ or 22.12+, then run `npm ci`, `npm run dev` and `npm run check`. Production output is dist/. The public Zo router serves it at /astranium/. Relative assets and hash navigation support the existing static host.
 
-## Landing reveal
+## 3D landing
 
-The photographic walkthrough uses scroll-driven foreground fronds, light shafts and motes for depth, with expanding focal reveals between scenes. Decorative layers settle with scrolling and disappear under reduced motion.
+The landing uses a full-screen Three.js terrarium in a misty woodland. Native scrolling drives an eased camera orbit, a close-up of the plants and a return to the full specimen. Four short passages accompany the camera journey, with studio and plant-selection links available throughout. Back to the clearing resets the view.
 
-Native scroll guides an eased camera into the bowl, across the moss, beneath a fern and into a dewdrop. Overlapping dissolves and subtle camera roll connect the views; an expanding soft aperture reveals the landing through the final drop. Animation settles when scrolling stops. Three original close-up photographs in src/assets/journey supply the interior views. Each has a field note anchored to the pictured detail. The clearing emerges through the drop and the original landing controls return. At the end, the landing frame stays in place: scrolling up retraces the journey, while another downward wheel, swipe or keyboard step wraps to the matching opening frame. The opening boundary also wraps backwards. Native scrolling stays reversible within a cycle; Back to landing remains available. Reduced motion keeps the opening page static. LandingJourney.jsx manages the camera without loading the studio’s Three.js bundle.
+The landing and studio share the textured terrarium geometry in src/components/terrariumScene.js. The landing renderer loads asynchronously and animates fern movement, condensation, wildlife and drifting particles at up to 30 frames per second. Dusk changes the lighting. Music starts only through its control. Rendering pauses in hidden tabs and disposes its resources when leaving the landing.
 
-The first interior scene holds for a three-stop guided tour: moss, slate path and fern canopy. Scroll steers an eased photographic pan, tilt and zoom, with pauses to read each callout and a leader anchored to the pictured detail. This is a photographic camera effect, not a 3D orbit. Every scene uses the full photograph behind the viewport crop, with camera positions constrained for rotation and screen size so sideways movement cannot expose an empty edge. Interior zoom stays below 1.36× to limit raster enlargement. The opening scene scales only as far as needed to cover the screen while moving towards the bowl, with a small edge allowance; tooltip text is never blurred.
+Portrait screens place the terrarium above the copy. Reduced motion presents a static camera with direct access to the studio. The existing terrarium photograph appears while loading and remains available if WebGL or the scene module fails. The studio retains its illustrated fallback and keyboard rotation controls.
 
 ## Checkout
 

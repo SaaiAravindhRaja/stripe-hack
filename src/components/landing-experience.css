@@ -1,0 +1,63 @@
+.terrarium-journey { height: 460svh; background: #14241e; color: #f4f4df; }
+.terrarium-screen { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: hidden; isolation: isolate; }
+.terrarium-canvas, .terrarium-fallback, .terrarium-shade { position: absolute; inset: 0; }
+.terrarium-canvas canvas { display: block; width: 100%; height: 100%; }
+.terrarium-fallback { background-size: cover; background-position: center; }
+.terrarium-fallback img { position: absolute; width: min(56vw, 780px); right: 4%; bottom: 12%; }
+.ready .terrarium-fallback { visibility: hidden; }
+.terrarium-shade { pointer-events: none; background: linear-gradient(90deg, #091a168c, transparent 60%), linear-gradient(0deg, #091a1680, transparent 18%); }
+.terrarium-copy { position: absolute; z-index: 1; left: 6%; top: 28%; width: 36%; animation: copy-arrive .65s ease both; }
+.terrarium-eyebrow { font: 12px/1.5 ui-monospace, monospace; letter-spacing: .13em; text-transform: uppercase; color: #c4d4b8; }
+.terrarium-copy h1 { font: 400 clamp(58px, 6.5vw, 110px)/.97 Georgia, serif; letter-spacing: -.055em; margin: 22px 0; }
+.terrarium-copy h1 i { font-weight: 400; color: #d7e6b7; }
+.terrarium-description { max-width: 29ch; font-size: 16px; line-height: 1.65; color: #dce4d5; }
+.terrarium-actions { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 28px; }
+.terrarium-actions a { color: #e6eddb; font-size: 14px; text-underline-offset: 5px; }
+.terrarium-actions .terrarium-build { border: 1px solid #d4e2b7; padding: 14px 22px; border-radius: 30px; color: #182b21; background: #e3ebcd; text-decoration: none; }
+.terrarium-build:hover { background: #f4f7e9; }
+.terrarium-footer { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 6%; right: 6%; display: flex; align-items: center; gap: 30px; font: 12px/1.5 ui-monospace, monospace; color: #d1ddc9; }
+.terrarium-scroll { display: flex; gap: 18px; align-items: center; }
+.terrarium-scroll span { font-size: 20px; }
+.terrarium-caption { margin-left: auto; }
+.terrarium-footer button { color: inherit; border: 0; border-bottom: 1px solid #c9d8bc80; padding: 4px 0; background: transparent; font: inherit; cursor: pointer; }
+.terrarium-footer button[hidden] { display: none; }
+.terrarium-journey a:focus-visible, .terrarium-journey button:focus-visible { outline: 2px solid #edf4cd; outline-offset: 5px; }
+.cinematic-header { z-index: 5; border-bottom: 0; }
+.cinematic-header .brand { font-size: 30px; }
+.cinematic-header .mark { width: 33px; height: 33px; }
+.cinematic-header .forest-controls button { background: #14271d66; border-color: #dce8ce33; font-size: 13px; min-height: 40px; }
+.cinematic-header .forest-controls button[aria-pressed="true"] { background: #dce6c7; color: #192d24; border-color: #dce6c7; }
+.fallback.terrarium-journey { height: 100svh; }
+.fallback .terrarium-canvas { visibility: hidden; }
+.fallback .terrarium-scroll { visibility: hidden; }
+@keyframes copy-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px), (max-width: 1024px) and (orientation: portrait) {
+  .terrarium-screen { min-height: 650px; }
+  .terrarium-copy { top: auto; bottom: 90px; width: 88%; }
+  .terrarium-eyebrow { font-size: 10px; margin-bottom: 8px; }
+  .terrarium-copy h1 { font-size: clamp(42px, 9vw, 68px); margin: 10px 0; }
+  .terrarium-copy h1 br { display: none; }
+  .terrarium-copy h1 i::before { content: " "; }
+  .terrarium-description { max-width: 38ch; font-size: 14px; margin: 10px 0; }
+  .terrarium-actions { margin-top: 16px; gap: 18px; }
+  .terrarium-actions .terrarium-build { padding: 12px 18px; }
+  .terrarium-shade { background: linear-gradient(0deg, #0b201bf5, #0b201bbb 23%, transparent 57%); }
+  .terrarium-caption { display: none; }
+  .terrarium-footer { justify-content: space-between; font-size: 11px; }
+  .terrarium-fallback img { width: 88%; right: 6%; top: 12%; bottom: auto; }
+  .cinematic-header .brand { font-size: 24px; }
+  .cinematic-header .forest-controls { gap: 6px; }
+  .cinematic-header .forest-controls button { font-size: 11px; padding-inline: 10px; }
+}
+@media (max-height: 600px) and (min-width: 761px) {
+  .terrarium-screen { min-height: 440px; }
+  .terrarium-copy { top: 22%; }
+  .terrarium-copy h1 { font-size: 55px; margin: 12px 0; }
+  .terrarium-eyebrow { display: none; }
+  .terrarium-description { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terrarium-journey { height: 100svh; }
+  .terrarium-copy { animation: none; }
+  .terrarium-scroll { visibility: hidden; }
+}
