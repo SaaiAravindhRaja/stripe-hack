@@ -1,5 +1,6 @@
 .terrarium-journey { height: 100svh; background: #10251b; color: #faf9ec; }
-.terrarium-screen { position: relative; height: 100svh; min-height: 500px; overflow: hidden; isolation: isolate; }
+.ready.terrarium-journey { height: 820svh; }
+.terrarium-screen { position: sticky; top: 0; height: 100svh; min-height: 500px; overflow: hidden; isolation: isolate; }
 .terrarium-canvas, .terrarium-fallback, .terrarium-shade { position: absolute; inset: 0; }
 .terrarium-canvas { opacity: 0; transition: opacity 1s ease; }
 .ready .terrarium-canvas { opacity: 1; }
@@ -59,7 +60,7 @@
   .cinematic-header { height: 75px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .terrarium-journey { height: 100svh; }
+  .ready.terrarium-journey { height: 100svh; }
   .terrarium-words { animation: none; }
   .terrarium-canvas, .terrarium-build { transition: none; }
 }

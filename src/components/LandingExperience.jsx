@@ -32,7 +32,7 @@ export default function LandingExperience({ dusk }) {
   return <main className={"terrarium-journey " + status} data-moment={moment} data-interior={Boolean(copy.image)} data-light={dusk ? "dusk" : "day"} ref={root}>
     <div className="terrarium-screen">
       <div className="terrarium-fallback" aria-hidden="true" style={{ backgroundImage: `url(${forest})` }}><img src={bowl} alt="" /></div>
-      <div className="terrarium-canvas" ref={host} role="img" aria-label="A sunlit glass terrarium in a lush forest. An automatic camera journey moves through moss, ferns and a dewdrop." />
+      <div className="terrarium-canvas" ref={host} role="img" aria-label="A sunlit glass terrarium in a lush forest. An automatic camera journey moves through moss, ferns and a dewdrop. Scroll forward or backward to explore at your own pace." />
       <div className="terrarium-shade" />
       <section className="terrarium-copy">
         <div className="terrarium-words" key={moment}>

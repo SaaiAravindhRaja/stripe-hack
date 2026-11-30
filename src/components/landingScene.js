@@ -1,5 +1,5 @@
 import * as T from "three";
-import { tourStops, mossCameraAt, tourProgressAt } from "./journeyTour.js";
+import { tourStops, mossCameraAt, tourProgressAt, tourDuration } from "./journeyTour.js";
 import forestUrl from "../assets/forest-clearing.webp";
 import mobileUrl from "../assets/forest-clearing-mobile.webp";
 import mobileNightUrl from "../assets/blue-hour-mobile.webp";
@@ -133,6 +133,8 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   let active = true, frame = 0, last = 0, seconds = 0, progress = 0, moment = 0, nightTarget = 0;
   let tourSeconds = 0;
   let reading = false;
+  let manualUntil = 0;
+  let expectedScroll = window.scrollY;
   const pointerTarget = new T.Vector2();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   function fitCamera(name, focus, zoom) {
@@ -175,9 +177,13 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     const ease = 1 - Math.exp(-dt * 9);
     if (!motion.matches) {
       seconds += dt;
-      if (!reading) tourSeconds += elapsed;
+      if (!reading && now >= manualUntil) {
+        tourSeconds = (tourSeconds + elapsed) % tourDuration;
+      }
     }
-    progress = motion.matches ? 0 : tourProgressAt(tourSeconds);
+    const target = motion.matches ? 0 : tourProgressAt(tourSeconds);
+    progress = now < manualUntil && !motion.matches ? T.MathUtils.lerp(progress, target, ease) : target;
+    if (!motion.matches && now >= manualUntil) syncScroll();
     uniforms.progress.value = progress;
     uniforms.time.value = seconds;
     uniforms.reveal.value = motion.matches ? 1 : Math.min(1, seconds / 1.5);
@@ -195,6 +201,30 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     if (!motion.matches) schedule();
   }
   function schedule() { if (active && !frame && !document.hidden) frame = requestAnimationFrame(draw); }
+  function scrollRange() {
+    return {
+      start: window.scrollY + root.getBoundingClientRect().top,
+      distance: Math.max(1, root.offsetHeight - host.clientHeight),
+    };
+  }
+  function syncScroll() {
+    const { start, distance } = scrollRange();
+    const position = start + distance * tourSeconds / tourDuration;
+    // Remember our own scroll position so its event cannot become user input.
+    if (Math.abs(window.scrollY - position) > 1) {
+      window.scrollTo({ top: position, behavior: "instant" });
+    }
+    expectedScroll = window.scrollY;
+  }
+  function scroll() {
+    if (motion.matches || Math.abs(window.scrollY - expectedScroll) <= 1) return;
+    const { start, distance } = scrollRange();
+    const position = T.MathUtils.clamp((window.scrollY - start) / distance, 0, 1);
+    tourSeconds = Math.min(tourDuration - .001, position * tourDuration);
+    expectedScroll = window.scrollY;
+    manualUntil = performance.now() + 1200;
+    schedule();
+  }
   function resize() {
     renderer.setSize(host.clientWidth, host.clientHeight, false);
     uniforms.aspect.value = host.clientWidth / host.clientHeight;
@@ -210,6 +240,7 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   function contextLost(event) { event.preventDefault(); active = false; cancelAnimationFrame(frame); onFailure(); }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
+  window.addEventListener("scroll", scroll, { passive: true });
   window.addEventListener("pointermove", pointer, { passive: true });
   document.documentElement.addEventListener("pointerleave", resetPointer);
   document.addEventListener("visibilitychange", resume);
@@ -222,6 +253,7 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     setDusk(value) { nightTarget = Number(value); schedule(); },
     dispose() {
       active = false; cancelAnimationFrame(frame); observer.disconnect();
+      window.removeEventListener("scroll", scroll);
       window.removeEventListener("pointermove", pointer);
       document.documentElement.removeEventListener("pointerleave", resetPointer);
       document.removeEventListener("visibilitychange", resume);
