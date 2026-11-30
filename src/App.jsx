@@ -13,6 +13,8 @@ import blueHourMobile from "./assets/blue-hour-mobile.webp";
 import ladybird from "./assets/ladybird.webp";
 import fernBowl from "./assets/fern-bowl-cutout.webp";
 import forestClearingMobile from "./assets/forest-clearing-mobile.webp";
+import LandingJourney from "./components/LandingJourney.jsx";
+import { CameraViews } from "./components/LandingJourney.jsx";
 
 const Preview = lazy(() => import("./components/KitPreview.jsx"));
 const landscapeImages = { "Fern crossing": fernCrossing, "Lantern garden": lanternGarden, "Veined grove": veinedGrove };
@@ -256,6 +258,7 @@ export default function App() {
           location.hash = "#studio";
         }} />
       ) : (
+        <LandingJourney>
         <main className="landing" data-light={dusk ? "dusk" : "daylight"}>
           <div className="forest-scene">
             <picture>
@@ -287,16 +290,12 @@ export default function App() {
                 <div className="bowl-dew" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
               </div>
             </div>
+
           </div>
+          <CameraViews />
           <section className="intro">
-            <h1>
-              A forest
-              <br />
-              <i>in miniature.</i>
-            </h1>
-            <p>
-              Shape a little world of fern, moss and stone. Choose your glass and plant it in the 3D studio.
-            </p>
+            <h1>A forest<br /><i>in miniature.</i></h1>
+            <p>Shape a little world of fern, moss and stone. Choose your glass and plant it in the 3D studio.</p>
             <div className="landing-actions">
               <a className="primary" href="#studio">
                 Build your terrarium <span>→</span>
@@ -304,7 +303,14 @@ export default function App() {
               <a className="text-link" href="#quiz">Help me choose</a>
             </div>
           </section>
+          <span className="journey-cue" aria-hidden="true">Scroll both ways to explore<span /></span>
+          <button className="journey-exit" hidden onClick={() => {
+            window.scrollTo({ top: 0, behavior: "instant" });
+            document.querySelector(".forest-header .brand")?.focus({ preventScroll: true });
+          }}>Back to landing ↑</button>
+          <div className="journey-progress" aria-hidden="true" />
         </main>
+        </LandingJourney>
       )}
     </>
   );
