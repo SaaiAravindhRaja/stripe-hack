@@ -43,9 +43,9 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
     {scene.vessel === 'dome' ? <g><ellipse cx="280" cy="50" rx="18" ry="6" fill="#c2ab83" /><path d="M264 49V42Q280 34 296 42V49" fill="#b69c75" /></g> : <ellipse cx="280" cy="98" rx="85" ry="13" fill="none" stroke="#f1faeb" strokeWidth="4" />}
       </g>
       <linearGradient id={`${id}-glass`} x1="0" x2="1">
-        <stop stopColor="#ffffff" stopOpacity=".35" />
-        <stop offset=".5" stopColor="#ffffff" stopOpacity=".03" />
-        <stop offset="1" stopColor="#ffffff" stopOpacity=".25" />
+        <stop stopColor="#d7f0e7" stopOpacity=".49" />
+        <stop offset=".5" stopColor="#d0ede2" stopOpacity=".13" />
+        <stop offset="1" stopColor="#9dcabc" stopOpacity=".42" />
       </linearGradient>
     </defs>
     <rect width="560" height="370" fill={theme.wall} />

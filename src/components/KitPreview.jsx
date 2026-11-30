@@ -75,16 +75,22 @@ function buildLandscape(kit, textures) {
         [0.78, 1.78],
       ];
   const glass = new T.MeshPhysicalMaterial({
-    color: 0xf4fffa,
+    color: 0xc7e8dd,
     metalness: 0,
-    roughness: 0.045,
-    transmission: 1,
+    roughness: 0.075,
+    transmission: 0.86,
     ior: 1.49,
-    thickness: 0.035,
+    thickness: 0.09,
+    attenuationColor: 0x80b8a8,
+    attenuationDistance: 1.2,
     envMapIntensity: 1.65,
     side: T.FrontSide,
   });
   materials.set("glass", glass);
+  const glassEdge = glass.clone();
+  glassEdge.thickness = 0.18;
+  glassEdge.transmission = 0.66;
+  materials.set("glassEdge", glassEdge);
   const glassAssembly = new T.Group();
   layers.bowl.add(glassAssembly);
   const contour = new T.SplineCurve(
@@ -97,10 +103,10 @@ function buildLandscape(kit, textures) {
     const shell = new T.LatheGeometry(contour, 40, direction < 0 ? Math.PI : 0, Math.PI);
     add(shell, glass, 0, 0, 0).renderOrder = 2;
 
-    const rim = new T.TorusGeometry(dome ? .12 : .78, .015, 12, 40, Math.PI);
+    const rim = new T.TorusGeometry(dome ? .12 : .78, .021, 12, 40, Math.PI);
     rim.rotateZ(-direction * Math.PI / 2);
     rim.rotateX(Math.PI / 2);
-    add(rim, glass, 0, dome ? 2.19 * .89 : 1.78, 0);
+    add(rim, glassEdge, 0, dome ? 2.19 * .89 : 1.78, 0);
     if (dome) {
       const cap = new T.SphereGeometry(.088, 12, 16, direction * Math.PI / 2, Math.PI);
       add(cap, glass, 0, 2.22 * .89, 0);
@@ -110,7 +116,7 @@ function buildLandscape(kit, textures) {
     layer = edges;
     for (const side of [-1, 1]) {
       const path = new T.CatmullRomCurve3(contour.map(point => new T.Vector3(0, point.y, side * point.x)));
-      add(new T.TubeGeometry(path, 52, .011, 6, false), glass, 0, 0, 0);
+      add(new T.TubeGeometry(path, 52, .014, 6, false), glassEdge, 0, 0, 0);
     }
     return { half, edges, direction };
   });
@@ -281,7 +287,7 @@ function buildLandscape(kit, textures) {
     for (const dz of [-.028,.023]) body("#251e18", -.28+side*.033, bugY+.088, .45+dz,.009,.004,.01);
   }
   group.traverse((mesh) => {
-    if (!mesh.isMesh || mesh.material === glass) return;
+    if (!mesh.isMesh || mesh.material === glass || mesh.material === glassEdge) return;
     mesh.receiveShadow = true;
     mesh.castShadow = !mesh.isInstancedMesh || mesh.geometry === leaf;
   });
