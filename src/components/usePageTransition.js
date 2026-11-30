@@ -21,12 +21,16 @@ export default function usePageTransition() {
     const remaining = Math.max(0, current.minimum - (performance.now() - current.started));
     timers.current.push(setTimeout(() => {
       if (pending.current?.id !== id) return;
-      setTransition(value => ({ ...value, phase: "leaving" }));
+      setTransition(value => ({ ...value, phase: "complete" }));
       timers.current.push(setTimeout(() => {
         if (pending.current?.id !== id) return;
-        pending.current = null;
-        setTransition(null);
-      }, current.reduced ? 0 : 600));
+        setTransition(value => ({ ...value, phase: "leaving" }));
+        timers.current.push(setTimeout(() => {
+          if (pending.current?.id !== id) return;
+          pending.current = null;
+          setTransition(null);
+        }, current.reduced ? 0 : 600));
+      }, current.reduced ? 0 : 250));
     }, remaining));
   }, []);
 
