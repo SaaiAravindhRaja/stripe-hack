@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Astranium glasshouse</title>
+  <path fill="#213e30" d="M24 1.5 43 26v10.5L33 45H15L5 36.5V26Z"/>
+  <path fill="none" stroke="#f5f1d8" stroke-width="1.9" stroke-linejoin="round" d="m24 7.5 14.5 20v6.8l-7 6.2h-15l-7-6.2v-6.8Z"/>
+  <path fill="#b6d986" d="M23.3 35.8c-.2-4.2-2.1-6.3-5.6-8 2.1 1.7 3.3 3.3 3.8 5.2-4.7-.7-7.2-4.1-7.9-9.1 5.3.1 9.2 2.4 10.3 7.1 0-7.1 4-11.5 10.9-13.1-.1 7.3-3.4 12.1-9 13.6.5-3 2-6.2 4.4-9-4.2 3.3-5.3 7.9-5 13.3Z"/>
+  <path fill="none" stroke="#d9b177" stroke-width="1.8" stroke-linecap="round" d="M17.5 36h13"/>
+</svg>

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { configure, initialKit, offer, options } from "./domain/kit.js";
+import glasshouse from "./assets/astranium-glasshouse.svg";
 import woodland from "./assets/woodland.webp";
 
 const Preview = lazy(() => import("./components/KitPreview.jsx"));
@@ -193,9 +194,7 @@ export default function App() {
     <>
       <header>
         <a className="brand" href="#home" aria-label="Astranium home">
-          <span className="mark" aria-hidden="true">
-            ✳
-          </span>
+          <img className="mark" src={glasshouse} width="40" height="40" alt="" />
           Astranium
         </a>
         <a className="nav" href={studio ? "#home" : "#studio"}>

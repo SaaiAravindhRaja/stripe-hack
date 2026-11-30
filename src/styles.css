@@ -53,8 +53,10 @@ header {
   letter-spacing: -1.9px;
 }
 .mark {
-  font: 32px Georgia;
-  color: #546e3a;
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
 }
 .nav {
   font-size: 14px;
