@@ -559,3 +559,52 @@ dl div {
   .stage-note { font-size: 11px; }
   .studio-title h1 { margin-top: 0; }
 }
+
+@media (min-width: 761px) and (min-height: 450px) {
+  #root:has(> .studio) {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #root:has(> .studio) > header {
+    height: clamp(52px, 8vh, 80px);
+  }
+  .studio {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    margin-block: 0;
+    padding-block: clamp(12px, 2.4vh, 26px);
+  }
+  .studio-title h1 {
+    font-size: clamp(38px, min(4.5vw, 7vh), 74px);
+    margin-bottom: clamp(12px, 2vh, 24px);
+  }
+  .workspace {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .stage {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .stage.loading, .stage .viewport {
+    min-height: 0;
+    height: auto;
+  }
+  .settings {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 0;
+  }
+  .kit-options {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    margin-inline: -6px;
+  }
+  .kit-options fieldset:last-child { margin-bottom: 0; }
+  .purchase {
+    padding-top: clamp(8px, 1.5vh, 18px);
+    margin-top: 8px;
+  }
+}

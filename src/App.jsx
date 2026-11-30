@@ -103,62 +103,64 @@ function Studio({ kit, setKit }) {
           <Preview kit={kit} />
         </Suspense>
         <div className="settings">
-          <form onSubmit={apply}>
-            <label htmlFor="design">Describe your terrarium</label>
-            <div className="prompt">
-              <textarea
-                id="design"
-                value={text}
-                onChange={(e) => { setText(e.target.value); setFeedback(""); }}
-                enterKeyHint="go"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    if (text.trim()) e.currentTarget.form.requestSubmit();
-                  }
-                }}
-                placeholder="Make it pretty, with a glass bowl…"
-                rows="2"
-              />
-              <button
-                aria-label="Apply description"
-                title="Apply description"
-                disabled={!text.trim()}
-              >
-                Apply
-              </button>
-            </div>
-            <div className="inspiration" aria-label="Try a design">
-              {["Woodland", "Calm", "Elegant"].map((style) => (
-                <button type="button" key={style} onClick={() => {
-                  setText(style);
-                  const result = configure(style, kit);
-                  setKit(result.kit);
-                  setFeedback("Applied " + result.applied.join(", ").toLowerCase() + ".");
-                }}>{style} <span aria-hidden="true">↗</span></button>
-              ))}
-            </div>
-            <small role="status">{feedback}</small>
-          </form>
-          {Object.entries(options).map(([field, values]) => (
-            <fieldset key={field}>
-              <legend>{labels[field]}</legend>
-              <div className="choices">
-                {Object.entries(values).map(([id, [name]]) => (
-                  <button
-                    key={id}
-                    aria-pressed={kit[field] === id}
-                    onClick={() => {
-                      setKit({ ...kit, [field]: id });
-                      setFeedback("");
-                    }}
-                  >
-                    <span aria-hidden="true" className={"swatch " + id} />{name}
-                  </button>
+          <div className="kit-options">
+            <form onSubmit={apply}>
+              <label htmlFor="design">Describe your terrarium</label>
+              <div className="prompt">
+                <textarea
+                  id="design"
+                  value={text}
+                  onChange={(e) => { setText(e.target.value); setFeedback(""); }}
+                  enterKeyHint="go"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      if (text.trim()) e.currentTarget.form.requestSubmit();
+                    }
+                  }}
+                  placeholder="Make it pretty, with a glass bowl…"
+                  rows="2"
+                />
+                <button
+                  aria-label="Apply description"
+                  title="Apply description"
+                  disabled={!text.trim()}
+                >
+                  Apply
+                </button>
+              </div>
+              <div className="inspiration" aria-label="Try a design">
+                {["Woodland", "Calm", "Elegant"].map((style) => (
+                  <button type="button" key={style} onClick={() => {
+                    setText(style);
+                    const result = configure(style, kit);
+                    setKit(result.kit);
+                    setFeedback("Applied " + result.applied.join(", ").toLowerCase() + ".");
+                  }}>{style} <span aria-hidden="true">↗</span></button>
                 ))}
               </div>
-            </fieldset>
-          ))}
+              <small role="status">{feedback}</small>
+            </form>
+            {Object.entries(options).map(([field, values]) => (
+              <fieldset key={field}>
+                <legend>{labels[field]}</legend>
+                <div className="choices">
+                  {Object.entries(values).map(([id, [name]]) => (
+                    <button
+                      key={id}
+                      aria-pressed={kit[field] === id}
+                      onClick={() => {
+                        setKit({ ...kit, [field]: id });
+                        setFeedback("");
+                      }}
+                    >
+                      <span aria-hidden="true" className={"swatch " + id} />{name}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
           <div className="purchase">
             <div>
               <small>{listing.url ? "Kit price" : "Demo kit price"}</small>
