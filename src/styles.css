@@ -322,14 +322,17 @@ figcaption b {
 .viewport svg > rect, .viewport svg > circle, .viewport svg > path:nth-of-type(-n+2) {
   opacity: 0;
 }
-.stage-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 22px 18px;
-  gap: 6px;
+.stage-note {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  border-radius: 18px;
+  padding: 5px 9px;
+  font-size: 12px;
+  color: #fffdf2;
+  background: #192b22ba;
+  pointer-events: none;
 }
-.stage-note { font-size: 12px; color: #f2f3e3; }
 .light-switch {
   display: inline-flex;
   border-radius: 24px;
@@ -555,7 +558,6 @@ dl div {
 .purchase .primary { border-radius: 30px; }
 @media (max-width: 760px) {
   .specimen { top: 16px; left: 17px; }
-  .stage-tools { padding: 0 12px 12px; }
   .stage-note { font-size: 11px; }
   .studio-title h1 { margin-top: 0; }
 }
@@ -585,7 +587,7 @@ dl div {
   }
   .stage {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-rows: minmax(0, 1fr);
   }
   .stage.loading, .stage .viewport {
     min-height: 0;

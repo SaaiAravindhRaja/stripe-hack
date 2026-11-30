@@ -75,12 +75,12 @@ function buildLandscape(kit, textures) {
         [0.78, 1.78],
       ];
   const glass = new T.MeshPhysicalMaterial({
-    color: 0xc7e8dd,
+    color: 0xe4f4ec,
     metalness: 0,
-    roughness: 0.075,
-    transmission: 0.86,
+    roughness: 0.052,
+    transmission: 0.935,
     ior: 1.49,
-    thickness: 0.09,
+    thickness: 0.065,
     attenuationColor: 0x80b8a8,
     attenuationDistance: 1.2,
     envMapIntensity: 1.65,
@@ -89,7 +89,7 @@ function buildLandscape(kit, textures) {
   materials.set("glass", glass);
   const glassEdge = glass.clone();
   glassEdge.thickness = 0.18;
-  glassEdge.transmission = 0.66;
+  glassEdge.transmission = 0.73;
   materials.set("glassEdge", glassEdge);
   const glassAssembly = new T.Group();
   layers.bowl.add(glassAssembly);
@@ -316,6 +316,15 @@ export default function KitPreview({ kit }) {
     runtime = useRef(null);
   const [exploded, setExploded] = useState(false);
   const [wildlife, setWildlife] = useState(false);
+  const viewOptions = useRef(null);
+  useEffect(() => {
+    function dismiss(event) {
+      const panel = viewOptions.current;
+      if (panel?.open && !panel.contains(event.target)) panel.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
   const pose = useRef({ spread: 0, lift: 0 });
   const [dusk, setDusk] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -535,29 +544,37 @@ export default function KitPreview({ kit }) {
           />
         )}
       </div>
-      <div className="assembly-controls">
-        <div className="assembly-row">
-          <button className="assembly-toggle" aria-pressed={exploded} onClick={() => setExploded(!exploded)}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
-            Exploded view
-          </button>
-          <label><input type="checkbox" checked={wildlife} onChange={event => setWildlife(event.target.checked)} /> Preview wildlife</label>
+      <details className="view-options" ref={viewOptions}
+        onBlur={event => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        }}
+        onKeyDown={event => {
+          if (event.key === "Escape" && event.currentTarget.open) {
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary").focus();
+          }
+        }}>
+        <summary>
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="M2 6h4m4 0h8M2 14h9m4 0h3" /><circle cx="8" cy="6" r="2" /><circle cx="13" cy="14" r="2" />
+          </svg>
+          View options
+        </summary>
+        <div className="view-panel">
+          <label><input type="checkbox" checked={exploded} onChange={e => setExploded(e.target.checked)} /> Exploded view</label>
+          <label><input type="checkbox" checked={wildlife} onChange={e => setWildlife(e.target.checked)} /> Preview wildlife</label>
+          {wildlife && <small>Ladybird and snail · preview only</small>}
+          {fallback && exploded && <small>Glass → Soil → Plants → Decorations{wildlife && " → Wildlife"}</small>}
+          <div className="light-switch" role="group" aria-label="Preview lighting">
+            {["Daylight", "Dusk"].map((name, index) => (
+              <button key={name} aria-pressed={dusk === Boolean(index)} onClick={() => setDusk(Boolean(index))}>
+                <span aria-hidden="true">{index ? "☾" : "☼"}</span> {name}
+              </button>
+            ))}
+          </div>
         </div>
-        {exploded && <p aria-live="polite">Base to top · {kit.vessel === "dome" ? "Glass dome" : "Bowl"} → Soil → Forest / plants → Decorations{wildlife ? " → Wildlife" : ""}</p>}
-        {wildlife && <small>Ladybird and snail · preview only</small>}
-      </div>
-      <div className="stage-tools">
-      <span className="stage-note">
-        {fallback ? "Illustrated preview" : "Drag to rotate · ← →"}
-      </span>
-      <div className="light-switch" role="group" aria-label="Preview lighting">
-        {["Daylight", "Dusk"].map((name, index) => (
-          <button key={name} aria-pressed={dusk === Boolean(index)} onClick={() => setDusk(Boolean(index))}>
-            <span aria-hidden="true">{index ? "☾" : "☼"}</span> {name}
-          </button>
-        ))}
-      </div>
-      </div>
+      </details>
+      <span className="stage-note">{fallback ? "Illustrated preview" : "Drag to rotate · ← →"}</span>
     </div>
   );
 }

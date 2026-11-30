@@ -1,35 +1,45 @@
-.assembly-controls {
-  margin: 0 16px 14px;
-  padding: 12px 14px;
-  background: #172a22eb;
-  border: 1px solid #f9f5dd3b;
-  border-radius: 11px;
+.view-options {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: end;
 }
-.assembly-row, .assembly-toggle, .assembly-row label {
+.view-options summary {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-.assembly-row { justify-content: space-between; flex-wrap: wrap; }
-.assembly-toggle {
-  border: 1px solid #f3f0d780;
-  border-radius: 7px;
-  padding: 9px 12px;
-  font: inherit;
+  gap: 7px;
+  width: fit-content;
+  margin-left: auto;
+  padding: 10px 13px;
+  border-radius: 24px;
+  background: #faf9f4f2;
+  color: #243c31;
+  box-shadow: 0 2px 10px #17291e24;
   font-size: 13px;
-  background: transparent;
-  color: inherit;
+  cursor: pointer;
+  list-style: none;
 }
-.assembly-toggle[aria-pressed="true"] { background: #f4f2de; color: #233428; }
-.assembly-row label { font-size: 13px; cursor: pointer; padding-block: 6px; }
-.assembly-row input { accent-color: #97ba84; }
-.assembly-controls p, .assembly-controls small {
-  display: block;
-  margin: 10px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #e0e4d2;
+.view-options summary::-webkit-details-marker { display: none; }
+.view-options summary:focus-visible { outline: 3px solid #8caf71; outline-offset: 2px; }
+.view-panel {
+  margin-top: 6px;
+  background: #20372ff5;
+  color: #fffdf2;
+  padding: 8px 14px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px #14291f33;
+  max-height: 165px;
+  overflow: auto;
 }
+.view-panel label { display: flex; align-items: center; gap: 8px; min-height: 35px; cursor: pointer; }
+.view-panel input { accent-color: #a8c993; }
+.view-panel small { display: block; color: #e0e8d8; font-size: 11px; margin: 2px 0 6px; }
+.view-panel .light-switch { margin-top: 5px; }
 .diagram-glass-left, .diagram-glass-right, .diagram-model, .diagram-soil, .diagram-plants, .diagram-decor, .diagram-wildlife {
   transition: transform .8s ease-in-out;
 }
