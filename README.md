@@ -1,52 +1,15 @@
 # Astranium
 
-A minimal browser-local terrarium discovery and customisation app built with Vite, React and plain CSS. Match example plants to room conditions, customise an SVG terrarium, advance illustrative moss growth and explore fictional shop/workshop enquiries.
+A minimal terrarium storefront. The landing page opens a separate studio at `#studio`. Describe a vessel, plant and ground cover or choose them directly. Both controls update the same kit, rotatable Three.js model and order summary. The studio recognises local keywords and aliases. The original discovery brief is in docs/PRD.md.
 
-## Develop
+## Run
 
-Use Node.js 20.19+ or 22.12+ (Node 24 is supported).
+Use Node 20.19+ or 22.12+, then run `npm ci`, `npm run dev` and `npm run check`. Production output is dist/. The private Zo router serves it at /astranium/. Relative assets and hash navigation support the existing static host.
 
-```sh
-npm ci
-npm run dev
-```
+## Checkout
 
-Open the local URL printed by Vite. `npm start` runs the same development server. Both development and preview bind to loopback by default.
+By default all 18 kits use sample SGD prices and an explicitly labelled demo checkout. Completing it collects no information and creates no order. For live sales, add the merchant's approved Stripe Payment Link and matching SGD price for each offered kit to src/domain/listings.json, then rebuild. For example the key for the default kit is bowl-fern-slate and its value has url and sgd fields. Each link must sell that exact configuration. Set delivery options and handle fulfilment in the merchant account. Only hosted checkout links belong in this public bundle.
 
-## Check and build
+## Browser checks
 
-```sh
-npm test
-npm run build
-npm run preview
-```
-
-`npm run check` runs the domain tests and production build together. The tests use Node's built-in runner. Production output is the static `dist/` directory; no application server is required. Relative asset paths support hosting at a subpath. The production build includes a content security policy that blocks external connections; development uses Vite's normal local hot reload.
-
-## Structure
-
-- `src/App.jsx`: React interface and in-memory state for preferences, customisation, growth and enquiries.
-- `src/components/TerrariumPreview.jsx`: declarative SVG preview.
-- `src/domain/model.js`: local example plant data, keyword parsing, matching and growth rules.
-- `src/styles.css`: responsive plain CSS.
-- `tests/model.test.js`: independent tests for matching, prompts, growth boundaries and preview descriptions.
-- `docs/PRD.md`: product scope and acceptance criteria.
-
-React and React DOM are the runtime dependencies. Vite and its official React plugin are development dependencies. No router, state library, UI framework, backend, database or paid AI service is required. Selections reset on reload; no browser storage is used.
-
-## Browser checklist
-
-1. Apply “low light, cool room, low maintenance” and check the selections, moss recommendation and care notes.
-2. Select direct sun for honest no-match guidance; apply an unknown prompt for fallback feedback.
-3. Preview a matched plant; change all themes, vessels, planting styles and ground accents.
-4. Advance growth to week 8, check the cap, then reset.
-5. Open each mock enquiry; close by Escape, button and backdrop and check focus returns to the trigger.
-6. Check desktop and phone widths, keyboard navigation and reduced motion.
-
-## Demo boundaries
-
-Plant content is illustrative and not expert-verified. Matching and growth are simplified; there is no plant-safety guarantee. Optional room text is processed locally with keyword rules, not an AI service. Do not enter personal information. Shops/workshops are fictional and nothing is sent, booked or paid. No accounts, cookies, analytics, location access, external assets or live integrations.
-
-The owner authorised the Vite + React migration and GitHub source push. Hosting/deployment remains a separate step.
-
-Tooling references: [Vite guide](https://vite.dev/guide/) and [React setup](https://react.dev/learn/creating-a-react-app).
+Open the studio, apply “a moss dome with sand”, then change planting manually. Rotate by dragging or focus the model and use the left/right arrow keys. Review the selections and total, complete the demo or dismiss it with Escape. Check narrow screens and the illustrated fallback when WebGL is unavailable.
