@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { offer, options } from "../src/domain/kit.js";
-import { matchTerrarium } from "../src/domain/quiz.js";
+import { checkPlacement, matchTerrarium } from "../src/domain/quiz.js";
 
 const answers = { light: "medium", temperature: "warm", care: "weekly", style: "colourful" };
 
@@ -35,12 +35,18 @@ test("room and care take priority over style and matches use the studio catalogu
 
 test("unsuitable placements offer guidance without a kit", () => {
   for (const scenario of [
-    { changes: { light: "direct" }, guidance: /filtered daylight/i },
-    { changes: { light: "dark" }, guidance: /grow light/i },
-    { changes: { temperature: "outside" }, guidance: /steadier indoor temperature/i },
+    { field: "light", value: "direct", reason: /overheat/i, guidance: /filtered daylight/i },
+    { field: "light", value: "dark", reason: /too little light/i, guidance: /grow light/i },
+    { field: "temperature", value: "outside", reason: /outside the range/i, guidance: /steadier indoor temperature/i },
   ]) {
-    const result = matchTerrarium({ ...answers, ...scenario.changes });
+    const changes = { [scenario.field]: scenario.value };
+    const result = matchTerrarium({ ...answers, ...changes });
+    assert.deepEqual(checkPlacement(changes), result);
+    assert.equal(result.field, scenario.field);
     assert.equal(result.kit, undefined);
+    assert.match(result.reason, scenario.reason);
     assert.match(result.guidance, scenario.guidance);
   }
+  assert.equal(checkPlacement({ light: "low" }), null);
+  assert.equal(checkPlacement({ light: "medium", temperature: "cool" }), null);
 });
