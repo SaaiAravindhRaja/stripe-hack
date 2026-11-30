@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { configure, initialKit, offer, options } from "./domain/kit.js";
+import TerrariumQuiz from "./components/TerrariumQuiz.jsx";
 import glasshouse from "./assets/astranium-glasshouse.svg";
 import woodland from "./assets/woodland.webp";
 
@@ -175,11 +176,13 @@ function Studio({ kit, setKit }) {
 }
 
 export default function App() {
-  const [studio, setStudio] = useState(location.hash === "#studio");
+  const [route, setRoute] = useState(location.hash);
+  const studio = route === "#studio";
+  const quiz = route === "#quiz";
   const [kit, setKit] = useState(initialKit);
   useEffect(() => {
     function navigate() {
-      setStudio(location.hash === "#studio");
+      setRoute(location.hash);
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", navigate);
@@ -188,8 +191,8 @@ export default function App() {
   useEffect(() => {
     document.title = studio
       ? "Terrarium studio · Astranium"
-      : "Astranium · Terrarium atelier";
-  }, [studio]);
+      : quiz ? "Find your terrarium · Astranium" : "Astranium · Terrarium atelier";
+  }, [studio, quiz]);
   return (
     <>
       <header>
@@ -197,7 +200,7 @@ export default function App() {
           <img className="mark" src={glasshouse} width="40" height="40" alt="" />
           Astranium
         </a>
-        {studio && (
+        {(studio || quiz) && (
           <a className="nav" href="#home">
             Back to home <span aria-hidden="true">↗</span>
           </a>
@@ -205,6 +208,11 @@ export default function App() {
       </header>
       {studio ? (
         <Studio kit={kit} setKit={setKit} />
+      ) : quiz ? (
+        <TerrariumQuiz onChoose={(recommendedKit) => {
+          setKit(recommendedKit);
+          location.hash = "#studio";
+        }} />
       ) : (
         <main className="landing">
           <section className="intro">
@@ -217,9 +225,12 @@ export default function App() {
               Design a terrarium for your space. Choose the glass, planting and
               ground cover, then see them come together in 3D.
             </p>
-            <a className="primary" href="#studio">
-              Build your terrarium <span>→</span>
-            </a>
+            <div className="landing-actions">
+              <a className="primary" href="#studio">
+                Build your terrarium <span>→</span>
+              </a>
+              <a className="text-link" href="#quiz">Help me choose</a>
+            </div>
           </section>
           <figure>
             <img
