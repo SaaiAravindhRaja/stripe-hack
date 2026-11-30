@@ -1,5 +1,5 @@
 import * as T from "three";
-import { tourStops, mossCameraAt, tourProgressAt, tourDuration } from "./journeyTour.js";
+import { tourStops, detailCamerasAt, canopyTransition, dewTransition, returnFlightAt, tourProgressAt, tourDuration } from "./journeyTour.js";
 import forestUrl from "../assets/forest-clearing.webp";
 import mobileUrl from "../assets/forest-clearing-mobile.webp";
 import mobileNightUrl from "../assets/blue-hour-mobile.webp";
@@ -18,15 +18,26 @@ uniform float aspect, progress, time, dusk, reveal;
 uniform vec2 pointer;
 uniform vec3 imageAspects;
 uniform vec3 mossCamera, fernCamera, dewCamera;
+uniform vec2 returnFlight;
 
 vec2 cover(vec2 uv, float imageAspect) {
   vec2 ratio = vec2(min(1., aspect / imageAspect), min(1., imageAspect / aspect));
   return (uv - .5) * ratio + .5;
 }
-vec3 detail(sampler2D photo, vec2 uv, float imageAspect, vec3 camera) {
+vec3 detail(sampler2D photo, vec2 uv, float imageAspect, vec3 camera, float softness) {
   vec2 ratio = vec2(min(1., aspect / imageAspect), min(1., imageAspect / aspect));
   vec2 sampleUv = (uv - .5) * ratio / camera.z + camera.xy + pointer * .006;
-  return texture2D(photo, clamp(sampleUv, .002, .998)).rgb;
+  vec3 colour = texture2D(photo, clamp(sampleUv, .002, .998)).rgb;
+  // Brief focus falloff hides the photographic handoff during the camera push.
+  if (softness > .001) {
+    vec2 spread = vec2(.005 / imageAspect, .005) * softness;
+    colour *= .4;
+    colour += texture2D(photo, clamp(sampleUv + spread, .002, .998)).rgb * .15;
+    colour += texture2D(photo, clamp(sampleUv - spread, .002, .998)).rgb * .15;
+    colour += texture2D(photo, clamp(sampleUv + vec2(spread.x,-spread.y), .002, .998)).rgb * .15;
+    colour += texture2D(photo, clamp(sampleUv + vec2(-spread.x,spread.y), .002, .998)).rgb * .15;
+  }
+  return colour;
 }
 float aperture(vec2 uv, vec2 centre, float t) {
   if (t <= 0.) return 0.;
@@ -37,11 +48,12 @@ float aperture(vec2 uv, vec2 centre, float t) {
 }
 vec3 clearing(vec2 uv) {
   bool portrait = aspect < 1.15;
-  float push = smoothstep(.025, .17, progress) * (1. - smoothstep(.90, .985, progress));
+  float push = smoothstep(.025, .17, progress) * (1. - smoothstep(.84, .90, progress));
+  float arrivalZoom = 2.8 * smoothstep(.84, .90, progress) * (1. - returnFlight.y);
   float width = portrait ? min(.84, .52 / aspect * 1.112) : min(.47, .78 / aspect * 1.112);
   vec2 size = vec2(width, width * aspect / 1.112);
   vec2 centre = portrait ? vec2(.5, .4 + size.y * .5) : vec2(.68, .52);
-  vec2 view = (uv - centre) / (1. + push * .55 + (1. - reveal) * .035) + centre;
+  vec2 view = (uv - centre) / (1. + push * .55 + arrivalZoom + (1. - reveal) * .035) + centre;
   vec2 bgUv = cover((view - .5) / 1.035 + .5, 1.777) + pointer * .004;
   vec3 bg = mix(texture2D(forest, bgUv).rgb, texture2D(night, bgUv).rgb, dusk);
   if (portrait) {
@@ -71,23 +83,39 @@ void main() {
   bool portrait = aspect < 1.15;
   vec2 centre = portrait ? vec2(.5,.67) : vec2(.68,.52);
   float entering = smoothstep(.17, .24, progress);
-  float canopy = smoothstep(.59, .65, progress);
-  float droplet = smoothstep(.75, .80, progress);
-  float returning = smoothstep(.90, .985, progress);
+  float canopy = smoothstep(${canopyTransition.join(", ")}, progress);
+  float droplet = smoothstep(${dewTransition.join(", ")}, progress);
+  float canopyFocus = sin(canopy * 3.14159);
+  float dropletFocus = sin(droplet * 3.14159);
+  float returning = returnFlight.x;
+  vec2 portalCentre = portrait ? vec2(.5,.68) : vec2(.66,.58);
+  vec2 portalDelta = (uv - portalCentre) * vec2(aspect, 1.);
+  float portalDistance = length(portalDelta);
+  float portalRadius = returning * length(vec2(aspect, 1.));
+  float portalFeather = mix(.06, .32, returning);
+  float portalMask = 1. - smoothstep(portalRadius - portalFeather, portalRadius + portalFeather, portalDistance);
+  portalMask *= smoothstep(0., .12, returning);
+  portalMask = mix(portalMask, 1., smoothstep(.88, 1., returning));
+  float lensEdge = exp(-pow((portalDistance - portalRadius) / .16, 2.)) * sin(returning * 3.14159);
+  vec2 lensUv = uv + (uv - portalCentre) * lensEdge * .035;
   // The refractive edge travels across the image with each glass-like reveal.
   float wave = sin(entering * 3.14159) * .008;
   vec2 delta = uv - centre;
   vec2 warped = uv + normalize(delta + .0001) * wave * sin(length(delta) * 22. - entering * 8.);
   vec3 colour = clearing(warped);
-  vec3 mossColour = detail(moss, warped, imageAspects.x, mossCamera);
+  vec3 mossColour = detail(moss, warped, imageAspects.x, mossCamera, canopyFocus);
   colour = mix(colour, mossColour, aperture(uv,centre,entering));
-  vec3 fernColour = detail(fern, uv, imageAspects.y, fernCamera);
-  colour = mix(colour, fernColour, aperture(uv,vec2(.56,.65),canopy));
-  vec3 dewColour = detail(dew, uv, imageAspects.z, dewCamera);
-  colour = mix(colour, dewColour, aperture(uv,vec2(.52,.51),droplet));
-  colour = mix(colour, clearing(uv), aperture(uv,vec2(.5,.5),returning));
-  float interior = entering * (1. - returning);
+  vec3 fernColour = detail(fern, uv, imageAspects.y, fernCamera, max(canopyFocus, dropletFocus));
+  // The incoming image resolves across the frame instead of opening as a hard iris.
+  colour = mix(colour, fernColour, canopy);
+  vec3 dewColour = detail(dew, lensUv, imageAspects.z, dewCamera, max(dropletFocus, sin(returning * 3.14159) * .6));
+  colour = mix(colour, dewColour, droplet);
+  // Travel through the droplet's reflection, then pull back to the exact opening pose.
+  // Grade the interior before compositing so the arriving dusk scene is not tinted twice.
+  float interior = entering;
   colour *= mix(vec3(1.), vec3(.60,.73,.82), dusk * interior);
+  colour = mix(colour, clearing(lensUv), portalMask);
+  colour += vec3(.045,.055,.025) * lensEdge;
   float edge = sin(entering * 3.14159) * exp(-pow(length(delta * vec2(aspect,1.)) - entering * length(vec2(aspect,1.)),2.) * 500.);
   colour += vec3(.12,.15,.08) * edge;
   colour *= .98 + .02 * smoothstep(0., .4, reveal);
@@ -122,6 +150,7 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   Object.assign(uniforms, {
     aspect: { value: 1 }, progress: { value: 0 }, time: { value: 0 }, dusk: { value: 0 }, reveal: { value: 0 },
     pointer: { value: new T.Vector2() },
+    returnFlight: { value: new T.Vector2(0, 0) },
     mossCamera: { value: new T.Vector3(.5, .5, 1.05) },
     fernCamera: { value: new T.Vector3(.5, .5, 1.1) },
     dewCamera: { value: new T.Vector3(.5, .5, 1.1) },
@@ -190,12 +219,15 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     if (motion.matches) uniforms.pointer.value.set(0, 0);
     else uniforms.pointer.value.lerp(pointerTarget, ease);
     uniforms.dusk.value = motion.matches ? nightTarget : T.MathUtils.lerp(uniforms.dusk.value, nightTarget, ease);
-    const mossPose = mossCameraAt(progress);
-    fitCamera("moss", mossPose.focus, mossPose.zoom);
-    fitCamera("fern", [.49, .415], 1.08 + .16 * T.MathUtils.smoothstep(progress, .64, .74));
-    fitCamera("dew", [.50, .52], 1.08 + .18 * T.MathUtils.smoothstep(progress, .80, .90));
+    const poses = detailCamerasAt(progress);
+    for (const [name, pose] of Object.entries(poses)) fitCamera(name, pose.focus, pose.zoom);
+    const transition = Math.max(...[canopyTransition, dewTransition].map(([start, end]) => Math.sin(Math.PI * T.MathUtils.smoothstep(progress, start, end))));
+    const flight = returnFlightAt(progress);
+    uniforms.returnFlight.value.set(flight.reveal, flight.settle);
+    root.style.setProperty("--tour-copy-opacity", (1 - transition * .9) * flight.copyOpacity);
     const next = tourStops.filter(stop => progress >= stop.from).length - 1;
-    if (next !== moment) { moment = next; onMoment(moment); }
+    const nextMoment = next === tourStops.length - 1 ? 0 : next;
+    if (nextMoment !== moment) { moment = nextMoment; onMoment(moment); }
     positionDetail(tourStops[next]);
     renderer.render(scene, camera);
     if (!motion.matches) schedule();
