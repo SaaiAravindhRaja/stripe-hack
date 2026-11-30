@@ -1,5 +1,5 @@
 import * as T from "three";
-import { tourStops, mossCameraAt } from "./journeyTour.js";
+import { tourStops, mossCameraAt, tourProgressAt } from "./journeyTour.js";
 import forestUrl from "../assets/forest-clearing.webp";
 import mobileUrl from "../assets/forest-clearing-mobile.webp";
 import mobileNightUrl from "../assets/blue-hour-mobile.webp";
@@ -131,7 +131,8 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   const material = new T.ShaderMaterial({ uniforms, fragmentShader, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }", depthTest: false, depthWrite: false });
   scene.add(new T.Mesh(geometry, material));
   let active = true, frame = 0, last = 0, seconds = 0, progress = 0, moment = 0, nightTarget = 0;
-  let reducedProgress = 0;
+  let tourSeconds = 0;
+  let reading = false;
   const pointerTarget = new T.Vector2();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   function fitCamera(name, focus, zoom) {
@@ -168,14 +169,15 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     frame = 0;
     if (!active || document.hidden) return;
     if (!motion.matches && last && now - last < 1000 / 40) { schedule(); return; }
-    const dt = Math.min((now - (last || now - 16)) / 1000, .08);
+    const elapsed = (now - (last || now)) / 1000;
+    const dt = Math.min(elapsed, .08);
     last = now;
-    const distance = Math.max(1, root.offsetHeight - host.clientHeight);
-    const target = motion.matches ? reducedProgress : T.MathUtils.clamp(-root.getBoundingClientRect().top / distance, 0, 1);
     const ease = 1 - Math.exp(-dt * 9);
-    progress = motion.matches ? reducedProgress : T.MathUtils.lerp(progress, target, ease);
-    if (Math.abs(target - progress) < .0001) progress = target;
-    seconds += motion.matches ? 0 : dt;
+    if (!motion.matches) {
+      seconds += dt;
+      if (!reading) tourSeconds += elapsed;
+    }
+    progress = motion.matches ? 0 : tourProgressAt(tourSeconds);
     uniforms.progress.value = progress;
     uniforms.time.value = seconds;
     uniforms.reveal.value = motion.matches ? 1 : Math.min(1, seconds / 1.5);
@@ -189,7 +191,6 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     const next = tourStops.filter(stop => progress >= stop.from).length - 1;
     if (next !== moment) { moment = next; onMoment(moment); }
     positionDetail(tourStops[next]);
-    root.style.setProperty("--travel", progress);
     renderer.render(scene, camera);
     if (!motion.matches) schedule();
   }
@@ -209,7 +210,6 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   function contextLost(event) { event.preventDefault(); active = false; cancelAnimationFrame(frame); onFailure(); }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
-  window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("pointermove", pointer, { passive: true });
   document.documentElement.addEventListener("pointerleave", resetPointer);
   document.addEventListener("visibilitychange", resume);
@@ -218,11 +218,10 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   resize();
   return {
     refresh: schedule,
-    showStop(index) { reducedProgress = tourStops[index].at; schedule(); },
+    setReading(value) { reading = value; schedule(); },
     setDusk(value) { nightTarget = Number(value); schedule(); },
     dispose() {
       active = false; cancelAnimationFrame(frame); observer.disconnect();
-      window.removeEventListener("scroll", schedule);
       window.removeEventListener("pointermove", pointer);
       document.documentElement.removeEventListener("pointerleave", resetPointer);
       document.removeEventListener("visibilitychange", resume);

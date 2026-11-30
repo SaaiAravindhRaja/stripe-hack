@@ -27,21 +27,12 @@ export default function LandingExperience({ dusk }) {
     return () => { active = false; runtime.current?.dispose(); runtime.current = null; };
   }, []);
   useEffect(() => { runtime.current?.setDusk(dusk); }, [dusk, status]);
+  useEffect(() => { runtime.current?.setReading(detailsOpen); }, [detailsOpen, status]);
   const copy = tourStops[moment];
-  const last = moment === tourStops.length - 1;
-  function visitStop(index) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      runtime.current?.showStop(index);
-      return;
-    }
-    const start = window.scrollY + root.current.getBoundingClientRect().top;
-    const distance = root.current.offsetHeight - host.current.clientHeight;
-    window.scrollTo({ top: start + distance * tourStops[index].at, behavior: "smooth" });
-  }
   return <main className={"terrarium-journey " + status} data-moment={moment} data-interior={Boolean(copy.image)} data-light={dusk ? "dusk" : "day"} ref={root}>
     <div className="terrarium-screen">
       <div className="terrarium-fallback" aria-hidden="true" style={{ backgroundImage: `url(${forest})` }}><img src={bowl} alt="" /></div>
-      <div className="terrarium-canvas" ref={host} role="img" aria-label="A sunlit glass terrarium in a lush forest. Scroll through detailed views of moss, ferns and a dewdrop." />
+      <div className="terrarium-canvas" ref={host} role="img" aria-label="A sunlit glass terrarium in a lush forest. An automatic camera journey moves through moss, ferns and a dewdrop." />
       <div className="terrarium-shade" />
       <section className="terrarium-copy">
         <div className="terrarium-words" key={moment}>
@@ -62,27 +53,11 @@ export default function LandingExperience({ dusk }) {
         <span className="tour-pin-ring" aria-hidden="true" /><span className="tour-pin-label">{copy.pin}</span>
       </button>}
       <div className="terrarium-footer">
-        <div className="tour-navigation">
-          {moment > 0 && <button className="tour-previous" aria-label="Previous detail" onClick={() => visitStop(moment - 1)}>Previous</button>}
-          <button className={last ? "terrarium-return" : "terrarium-scroll"} onClick={() => {
-            if (last) {
-              runtime.current?.showStop(0);
-              window.scrollTo({ top: 0, behavior: "instant" });
-              document.querySelector(".brand")?.focus({ preventScroll: true });
-              return;
-            }
-            visitStop(moment + 1);
-          }}>
-            {!last && <span className="scroll-line" aria-hidden="true" />}
-            {copy.next}
-          </button>
-        </div>
         <div className="terrarium-actions">
           <a className="terrarium-help" href="#quiz">Find my terrarium</a>
           <a href="#studio" className="terrarium-build">Create your world <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div className="terrarium-progress" aria-hidden="true" />
     </div>
   </main>;
 }
