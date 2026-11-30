@@ -291,6 +291,7 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   resize();
   return {
     refresh: schedule,
+    setAutoplay(value) { playback.setAutoplay(value); schedule(); },
     setReading(value) { reading = value; schedule(); },
     setDusk(value) { nightTarget = Number(value); schedule(); },
     dispose() {

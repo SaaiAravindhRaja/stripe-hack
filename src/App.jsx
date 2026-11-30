@@ -200,10 +200,18 @@ function Studio({ kit, setKit }) {
 
 export default function App() {
   const [dusk, setDusk] = useState(false);
+  const [autoplay, setAutoplay] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [route, setRoute] = useState(location.hash);
   const studio = route === "#studio";
   const quiz = route === "#quiz";
   const [kit, setKit] = useState({ ...initialKit, miniature: "none" });
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
   useEffect(() => {
     function navigate() {
       setRoute(location.hash);
@@ -226,6 +234,18 @@ export default function App() {
         </a>
         {!studio && !quiz && (
           <div className="forest-controls">
+            <button type="button" className="forest-autoplay" aria-label="Autoplay"
+              aria-pressed={autoplay && !reducedMotion} disabled={reducedMotion}
+              title={reducedMotion ? "Autoplay is off while reduced motion is enabled" : undefined}
+              onClick={() => setAutoplay(active => !active)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.6" aria-hidden="true">
+                {autoplay && !reducedMotion
+                  ? <path d="M8 5v14M16 5v14" />
+                  : <path d="m8 5 11 7-11 7Z" />}
+              </svg>
+              Autoplay {autoplay && !reducedMotion ? "on" : "off"}
+            </button>
             <button type="button" className="forest-light-switch" aria-pressed={dusk}
               onClick={() => setDusk(active => !active)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -251,7 +271,7 @@ export default function App() {
           location.hash = "#studio";
         }} />
       ) : (
-        <LandingExperience dusk={dusk} />
+        <LandingExperience dusk={dusk} autoplay={autoplay} />
       )}
     </>
   );

@@ -31,6 +31,8 @@ html:has(.ready.terrarium-journey)::-webkit-scrollbar { display: none; }
 .cinematic-header .mark { width: 31px; height: 36px; }
 .cinematic-header .forest-controls button { background: #10281b4d; border: 1px solid #eff3d83b; font-size: 12px; min-height: 38px; padding-inline: 15px; backdrop-filter: blur(12px); }
 .cinematic-header .forest-controls button[aria-pressed=true] { background: #e3ebce; color: #193526; }
+.cinematic-header .forest-controls button { white-space: nowrap; }
+.cinematic-header .forest-controls button:disabled { cursor: default; opacity: .65; }
 .terrarium-journey[data-interior="true"] .terrarium-copy { bottom: 9%; width: 39%; }
 .terrarium-journey[data-interior="true"] h1 { font-size: clamp(38px, 4.8vw, 78px); }
 .fallback.terrarium-journey { height: 100svh; }
@@ -63,6 +65,10 @@ html:has(.ready.terrarium-journey)::-webkit-scrollbar { display: none; }
   .terrarium-eyebrow { margin-bottom: 10px; }
   .terrarium-description { font-size: 13px; margin-top: 12px; }
   .cinematic-header { height: 75px; }
+}
+@media (max-width: 480px) {
+  .cinematic-header { height: auto; padding-block: 18px; flex-wrap: wrap; gap: 12px; }
+  .cinematic-header .forest-controls { width: 100%; justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ready.terrarium-journey { height: 100svh; }

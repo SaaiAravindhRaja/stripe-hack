@@ -1055,7 +1055,7 @@ dl div {
   54% { opacity: .95; transform: translateY(2px); }
   83%, 100% { transform: translate(-1px, clamp(13px, 2.6vw, 40px)) scale(.82, 1.25); }
 }
-.forest-light-switch, .forest-music {
+.forest-light-switch, .forest-music, .forest-autoplay {
   display: inline-flex;
   align-items: center;
   gap: 9px;

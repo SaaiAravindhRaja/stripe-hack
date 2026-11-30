@@ -3,6 +3,7 @@ import { tourDuration, tourProgressAt, tourTimeAtProgress } from "./journeyTour.
 export function createJourneyPlayback() {
   let progress = 0, target = 0, time = 0;
   let manual = false, manualUntil = 0;
+  let autoplay = true;
 
   function interact(now) {
     // Yield before the browser applies wheel/touch/keyboard scrolling.
@@ -13,6 +14,14 @@ export function createJourneyPlayback() {
 
   return {
     interact,
+    setAutoplay(enabled) {
+      if (autoplay === enabled) return;
+      autoplay = enabled;
+      if (!manual) {
+        target = progress;
+        time = tourTimeAtProgress(progress);
+      }
+    },
     seek(position, now) {
       interact(now);
       target = Math.max(0, Math.min(1, position));
@@ -28,7 +37,7 @@ export function createJourneyPlayback() {
         time = tourTimeAtProgress(target);
         manual = false;
       }
-      if (!manual && !held && !reading) {
+      if (autoplay && !manual && !held && !reading) {
         time += dt;
         if (time >= tourDuration) {
           // End and start are the same scene. Never ease backwards through the tour.

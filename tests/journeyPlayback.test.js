@@ -75,3 +75,21 @@ test("loop wraps directly between matching home poses, never backwards through s
   }
   assert.equal(wraps, 1);
 });
+
+test("autoplay toggle freezes in place, allows manual scrolling, and resumes there", () => {
+  const playback = createJourneyPlayback();
+  let frame;
+  for (let i = 1; i <= 600; i++) frame = playback.step(1 / 60, i * 1000 / 60);
+  const paused = frame.progress;
+  playback.setAutoplay(false);
+  for (let i = 601; i <= 900; i++) frame = playback.step(1 / 60, i * 1000 / 60);
+  assert.equal(frame.progress, paused);
+  playback.seek(.55, 15000);
+  for (let i = 901; i <= 1200; i++) frame = playback.step(1 / 60, i * 1000 / 60);
+  assert.ok(Math.abs(frame.progress - .55) < 1e-6);
+  playback.setAutoplay(true);
+  const resumed = playback.step(1 / 60, 20017).progress;
+  assert.ok(resumed >= frame.progress && resumed - frame.progress < .001);
+  for (let i = 1202; i <= 1500; i++) frame = playback.step(1 / 60, i * 1000 / 60);
+  assert.ok(frame.progress > .55);
+});

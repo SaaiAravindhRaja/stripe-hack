@@ -4,7 +4,7 @@ import forest from "../assets/forest-clearing.webp";
 import "./landing-experience.css";
 import { tourStops } from "./journeyTour.js";
 
-export default function LandingExperience({ dusk }) {
+export default function LandingExperience({ dusk, autoplay }) {
   const root = useRef(null), host = useRef(null), runtime = useRef(null);
   const [status, setStatus] = useState("loading");
   const [moment, setMoment] = useState(0);
@@ -27,6 +27,7 @@ export default function LandingExperience({ dusk }) {
     return () => { active = false; runtime.current?.dispose(); runtime.current = null; };
   }, []);
   useEffect(() => { runtime.current?.setDusk(dusk); }, [dusk, status]);
+  useEffect(() => { runtime.current?.setAutoplay(autoplay); }, [autoplay, status]);
   useEffect(() => { runtime.current?.setReading(detailsOpen); }, [detailsOpen, status]);
   const copy = tourStops[moment];
   return <main className={"terrarium-journey " + status} data-moment={moment} data-interior={Boolean(copy.image)} data-light={dusk ? "dusk" : "day"} ref={root}>
