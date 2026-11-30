@@ -7,18 +7,26 @@ export const options = {
     fittonia: ["Nerve plant", 10],
   },
   ground: { slate: ["Slate", 4], sand: ["Pale sand", 2], bark: ["Bark", 3] },
+  miniature: { none: ["None", 0], bridge: ["Footbridge", 6], lantern: ["Stone lantern", 5] },
 };
 export const initialKit = { vessel: "bowl", plant: "fern", ground: "slate" };
 
+export const landscapes = [
+  { name: "Fern crossing", kit: { vessel: "bowl", plant: "fern", ground: "bark", miniature: "bridge" } },
+  { name: "Lantern garden", kit: { vessel: "dome", plant: "moss", ground: "sand", miniature: "lantern" } },
+  { name: "Veined grove", kit: { vessel: "dome", plant: "fittonia", ground: "slate", miniature: "none" } },
+];
+
 const keywords = {
   vessel: { bowl: /\b(bowl|round|sphere)\b/i, dome: /\b(dome|cloche)\b/i },
+  miniature: { none: /\b(no miniature|no figurine|without a miniature)\b/i, bridge: /\b(footbridge|bridge)\b/i, lantern: /\blantern\b/i },
   plant: {
     fern: /\bferns?\b/i,
     moss: /\bmoss\b/i,
     fittonia: /\b(fittonia|nerve plant)\b/i,
   },
   ground: {
-    slate: /\b(slate|rocks?|stones?)\b/i,
+    slate: /\b(slate|rocks?|stones?(?!\s+lantern))\b/i,
     sand: /\bsand(y)?\b/i,
     bark: /\b(bark|wood)\b/i,
   },
@@ -30,11 +38,14 @@ const styles = [
 ];
 
 export function configure(text, current) {
-  const style = styles.find(({ words }) => words.test(text));
+  const input = text.toLowerCase();
+  const landscape = landscapes.find(({ name }) => input.includes(name.toLowerCase()));
+  const parts = landscape ? input.replace(landscape.name.toLowerCase(), "") : input;
+  const style = landscape ?? styles.find(({ words }) => words.test(input));
   const kit = { ...current };
   const applied = [];
   for (const [field, rules] of Object.entries(keywords)) {
-    const matches = Object.keys(rules).filter((key) => rules[key].test(text));
+    const matches = Object.keys(rules).filter((key) => rules[key].test(parts));
     const choice = matches.length === 1 ? matches[0] : undefined;
     const selected = matches.length ? choice : style?.kit[field];
     if (selected) {
@@ -46,7 +57,7 @@ export function configure(text, current) {
 }
 export function offer(kit) {
   const sku = [kit.vessel, kit.plant, kit.ground].join("-");
-  const listing = listings[sku];
+  const listing = listings[kit.miniature && kit.miniature !== "none" ? sku + "-" + kit.miniature : sku];
   if (
     listing &&
     /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+$/.test(listing.url) &&

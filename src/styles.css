@@ -610,3 +610,30 @@ dl div {
     margin-top: 8px;
   }
 }
+
+.landscapes legend {
+  font: 24px/1.15 Georgia, serif;
+  letter-spacing: -.04em;
+  margin-bottom: 12px;
+}
+.landscape-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.landscape-list button {
+  overflow: hidden;
+  text-align: left;
+  padding: 0 0 9px;
+  background: #fdfcf8;
+  border: 1px solid #c5cbbf;
+  border-radius: 8px;
+}
+.landscape-list button:is(:hover, [aria-pressed=true]) { border-color: #466448; }
+.landscape-list button[aria-pressed=true] { background: #e8edde; box-shadow: inset 0 0 0 1px #466448; }
+.landscape-list img { width: 100%; height: clamp(58px, 9vh, 92px); display: block; object-fit: cover; }
+.landscape-list strong, .landscape-list small { display: block; margin-inline: 8px; }
+.landscape-list strong { font: 500 clamp(15px, 1.3vw, 20px)/1.15 Georgia, serif; margin-top: 8px; }
+.landscape-list small { font-size: 11px; margin-top: 4px; }
+.landscape-list img { object-position: center 68%; }
+.plant-care { display: block; margin-top: 8px; }

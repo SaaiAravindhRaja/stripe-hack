@@ -25,3 +25,13 @@ test("a style request selects a coordinated kit and respects named parts", () =>
   });
   assert.equal(configure("minimal with a fern or moss", kit).kit.plant, kit.plant);
 });
+
+test("landscape prompts keep the selected miniature in the matching demo kit", () => {
+  const { kit } = configure("Lantern garden with a glass bowl", initialKit);
+  assert.deepEqual(kit, { vessel: "bowl", plant: "moss", ground: "sand", miniature: "lantern" });
+  assert.deepEqual(offer(kit), { price: 53, url: null });
+  assert.equal(configure("stone lantern", kit).kit.ground, "sand");
+  assert.equal(configure("no miniature", kit).kit.miniature, "none");
+  assert.equal(configure("fern crossing", kit).kit.miniature, "bridge");
+  assert.equal(configure("bark", kit).kit.miniature, "lantern");
+});

@@ -1,11 +1,16 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { configure, initialKit, offer, options } from "./domain/kit.js";
+import { configure, initialKit, landscapes, offer, options } from "./domain/kit.js";
+import { plants } from "./domain/model.js";
+import fernCrossing from "./assets/landscapes/fern-crossing.webp";
+import lanternGarden from "./assets/landscapes/lantern-garden.webp";
+import veinedGrove from "./assets/landscapes/veined-grove.webp";
 import TerrariumQuiz from "./components/TerrariumQuiz.jsx";
 import glasshouse from "./assets/astranium-glasshouse.svg";
 import woodland from "./assets/woodland.webp";
 
 const Preview = lazy(() => import("./components/KitPreview.jsx"));
-const labels = { vessel: "Vessel", plant: "Planting", ground: "Ground cover" };
+const landscapeImages = { "Fern crossing": fernCrossing, "Lantern garden": lanternGarden, "Veined grove": veinedGrove };
+const labels = { vessel: "Vessel", plant: "Planting", ground: "Ground cover", miniature: "Miniature" };
 const formatPrice = (price) =>
   "S$" + price.toLocaleString("en-SG", { maximumFractionDigits: 2 });
 
@@ -104,6 +109,20 @@ function Studio({ kit, setKit }) {
         </Suspense>
         <div className="settings">
           <div className="kit-options">
+            <fieldset className="landscapes">
+              <legend>Start with a landscape</legend>
+              <div className="landscape-list">
+                {landscapes.map(({ name, kit: design }) => (
+                  <button type="button" key={name}
+                    aria-pressed={Object.entries(design).every(([part, value]) => kit[part] === value)}
+                    onClick={() => { setKit({ ...design }); setText(""); setFeedback(""); }}>
+                    <img src={landscapeImages[name]} alt="" />
+                    <strong>{name}</strong>
+                    <small>{options.plant[design.plant][0]} · {options.ground[design.ground][0]}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <form onSubmit={apply}>
               <label htmlFor="design">Describe your terrarium</label>
               <div className="prompt">
@@ -118,7 +137,7 @@ function Studio({ kit, setKit }) {
                       if (text.trim()) e.currentTarget.form.requestSubmit();
                     }
                   }}
-                  placeholder="Make it pretty, with a glass bowl…"
+                  placeholder="A moss dome with pale sand and a stone lantern…"
                   rows="2"
                 />
                 <button
@@ -128,16 +147,6 @@ function Studio({ kit, setKit }) {
                 >
                   Apply
                 </button>
-              </div>
-              <div className="inspiration" aria-label="Try a design">
-                {["Woodland", "Calm", "Elegant"].map((style) => (
-                  <button type="button" key={style} onClick={() => {
-                    setText(style);
-                    const result = configure(style, kit);
-                    setKit(result.kit);
-                    setFeedback("Applied " + result.applied.join(", ").toLowerCase() + ".");
-                  }}>{style} <span aria-hidden="true">↗</span></button>
-                ))}
               </div>
               <small role="status">{feedback}</small>
             </form>
@@ -154,10 +163,11 @@ function Studio({ kit, setKit }) {
                         setFeedback("");
                       }}
                     >
-                      <span aria-hidden="true" className={"swatch " + id} />{name}
+                      {field !== "miniature" && <span aria-hidden="true" className={"swatch " + id} />}{name}
                     </button>
                   ))}
                 </div>
+                {field === "plant" && <small className="plant-care">{plants.find(plant => plant.id === kit.plant)?.note}</small>}
               </fieldset>
             ))}
           </div>
@@ -181,7 +191,7 @@ export default function App() {
   const [route, setRoute] = useState(location.hash);
   const studio = route === "#studio";
   const quiz = route === "#quiz";
-  const [kit, setKit] = useState(initialKit);
+  const [kit, setKit] = useState({ ...initialKit, miniature: "none" });
   useEffect(() => {
     function navigate() {
       setRoute(location.hash);
@@ -212,7 +222,7 @@ export default function App() {
         <Studio kit={kit} setKit={setKit} />
       ) : quiz ? (
         <TerrariumQuiz onChoose={(recommendedKit) => {
-          setKit(recommendedKit);
+          setKit({ ...recommendedKit, miniature: "none" });
           location.hash = "#studio";
         }} />
       ) : (

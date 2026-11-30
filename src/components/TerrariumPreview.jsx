@@ -80,6 +80,15 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
         <ellipse cx="347" cy="275" rx="16" ry="9" />
         <ellipse cx="240" cy="293" rx="18" ry="7" />
       </g>
+      {scene.miniature === "lantern" && <g transform="translate(295 278)">
+        <path d="M-12 0h24l-6-6h-3v-11h-6v11h-3z" fill="#858678"/>
+        <rect x="-7" y="-29" width="14" height="14" fill="#ddbd80" stroke="#626758" strokeWidth="3"/>
+        <path d="m-13-29 11-10h4l11 10z" fill="#626758"/>
+      </g>}
+      {scene.miniature === "bridge" && <g fill="none" stroke="#956a45" strokeLinejoin="round">
+        <path d="M245 281q28-22 62-5" strokeWidth="8"/>
+        <path d="M245 281v-12q28-22 62-5v12m-32-11v-10" strokeWidth="3"/>
+      </g>}
     </g>
 
     {wildlife && <g className="diagram-wildlife">

@@ -192,6 +192,38 @@ function buildLandscape(kit, textures) {
     rock.scale.set(scale,scale*.94,scale*.66);
     rock.rotation.set(.24, x*6, tilt);
   }
+  if (kit.miniature === "lantern") {
+    const x = .30, z = .46, y = bedHeight(x, z) - .015;
+    const granite = rockFace;
+    for (const [top, bottom, height, centre] of [
+      [.14, .18, .08, .04], [.07, .095, .23, .19], [.15, .10, .07, .34],
+      [.045, .195, .115, .555], [.035, .045, .045, .63],
+    ]) {
+      add(new T.CylinderGeometry(top, bottom, height, 6), granite, x, y + centre, z);
+    }
+    add(new T.BoxGeometry(.15, .13, .15), material("#e8c587"), x, y + .435, z);
+    for (const dx of [-.09, .09]) for (const dz of [-.09, .09]) {
+      add(new T.BoxGeometry(.033, .145, .033), granite, x + dx, y + .435, z + dz);
+    }
+  }
+  if (kit.miniature === "bridge") {
+    const timber = textured("wood", "#ad7952", .012);
+    const z = .42, y = bedHeight(.08, z) + .10;
+    const arch = x => y + .105 * (1 - (x / .38) ** 2);
+    for (let plank = -4; plank <= 4; plank++) {
+      const x = plank * .084;
+      add(new T.BoxGeometry(.081, .045, .25), timber, .08 + x, arch(x), z).rotation.z = -.95 * x;
+    }
+    for (const dz of [-.125, .125]) {
+      const posts = [-.34, 0, .34].map(x => {
+        const base = bedHeight(.08 + x, z + dz) - .02;
+        const top = arch(x) + .15;
+        add(new T.CylinderGeometry(.017, .022, top - base, 8), timber, .08 + x, (top + base) / 2, z + dz);
+        return new T.Vector3(.08 + x, top, z + dz);
+      });
+      add(new T.TubeGeometry(new T.CatmullRomCurve3(posts), 12, .015, 6, false), timber, 0, 0, 0);
+    }
+  }
   layer = layers.plants;
   if (kit.plant !== "moss") {
     const fern = kit.plant === "fern";
@@ -536,6 +568,7 @@ export default function KitPreview({ kit }) {
           <TerrariumPreview exploded={exploded} wildlife={wildlife}
             scene={{
               theme: dusk ? "dusk" : "studio",
+              miniature: kit.miniature,
               vessel: kit.vessel,
               planting: kit.plant === "fittonia" ? "veins" : kit.plant,
               accent: kit.ground === "slate" ? "stone" : kit.ground,
