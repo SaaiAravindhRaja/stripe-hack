@@ -103,3 +103,19 @@ export function tourProgressAt(seconds) {
   const ease = t * t * (3 - 2 * t);
   return a.progress + (b.progress - a.progress) * ease;
 }
+
+// Resume after a stop's dwell when the user has explicitly scrolled to it.
+// The final clearing still gets its closing hold before the loop wraps.
+export function tourTimeAtProgress(progress) {
+  if (progress >= 1) return timedStops.find(stop => stop.progress === 1).seconds;
+  const end = timedStops.findIndex(stop => stop.progress > Math.max(0, progress));
+  const a = timedStops[end - 1], b = timedStops[end];
+  const fraction = (Math.max(0, progress) - a.progress) / (b.progress - a.progress);
+  let low = 0, high = 1;
+  for (let i = 0; i < 24; i++) {
+    const t = (low + high) / 2;
+    if (t * t * (3 - 2 * t) < fraction) low = t;
+    else high = t;
+  }
+  return a.seconds + (b.seconds - a.seconds) * (low + high) / 2;
+}

@@ -1,5 +1,6 @@
 import * as T from "three";
-import { tourStops, detailCamerasAt, canopyTransition, dewTransition, returnFlightAt, tourProgressAt, tourDuration } from "./journeyTour.js";
+import { tourStops, detailCamerasAt, canopyTransition, dewTransition, returnFlightAt } from "./journeyTour.js";
+import { createJourneyPlayback } from "./journeyPlayback.js";
 import forestUrl from "../assets/forest-clearing.webp";
 import mobileUrl from "../assets/forest-clearing-mobile.webp";
 import mobileNightUrl from "../assets/blue-hour-mobile.webp";
@@ -102,19 +103,28 @@ void main() {
   float wave = sin(entering * 3.14159) * .008;
   vec2 delta = uv - centre;
   vec2 warped = uv + normalize(delta + .0001) * wave * sin(length(delta) * 22. - entering * 8.);
-  vec3 colour = clearing(warped);
-  vec3 mossColour = detail(moss, warped, imageAspects.x, mossCamera, canopyFocus);
-  colour = mix(colour, mossColour, aperture(uv,centre,entering));
-  vec3 fernColour = detail(fern, uv, imageAspects.y, fernCamera, max(canopyFocus, dropletFocus));
-  // The incoming image resolves across the frame instead of opening as a hard iris.
-  colour = mix(colour, fernColour, canopy);
-  vec3 dewColour = detail(dew, lensUv, imageAspects.z, dewCamera, max(dropletFocus, sin(returning * 3.14159) * .6));
-  colour = mix(colour, dewColour, droplet);
+  // Sample only visible layers so native-rate scrolling does not pay for hidden scenes.
+  vec3 colour = vec3(0.);
+  if (returning < 1.) {
+    if (entering < 1.) colour = clearing(warped);
+    if (entering > 0. && canopy < 1.) {
+      vec3 mossColour = detail(moss, warped, imageAspects.x, mossCamera, canopyFocus);
+      colour = mix(colour, mossColour, aperture(uv,centre,entering));
+    }
+    if (canopy > 0. && droplet < 1.) {
+      vec3 fernColour = detail(fern, uv, imageAspects.y, fernCamera, max(canopyFocus, dropletFocus));
+      colour = mix(colour, fernColour, canopy);
+    }
+    if (droplet > 0.) {
+      vec3 dewColour = detail(dew, lensUv, imageAspects.z, dewCamera, max(dropletFocus, sin(returning * 3.14159) * .6));
+      colour = mix(colour, dewColour, droplet);
+    }
+  }
   // Travel through the droplet's reflection, then pull back to the exact opening pose.
   // Grade the interior before compositing so the arriving dusk scene is not tinted twice.
   float interior = entering;
   colour *= mix(vec3(1.), vec3(.60,.73,.82), dusk * interior);
-  colour = mix(colour, clearing(lensUv), portalMask);
+  if (returning > 0.) colour = mix(colour, clearing(lensUv), portalMask);
   colour += vec3(.045,.055,.025) * lensEdge;
   float edge = sin(entering * 3.14159) * exp(-pow(length(delta * vec2(aspect,1.)) - entering * length(vec2(aspect,1.)),2.) * 500.);
   colour += vec3(.12,.15,.08) * edge;
@@ -160,10 +170,11 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   const material = new T.ShaderMaterial({ uniforms, fragmentShader, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }", depthTest: false, depthWrite: false });
   scene.add(new T.Mesh(geometry, material));
   let active = true, frame = 0, last = 0, seconds = 0, progress = 0, moment = 0, nightTarget = 0;
-  let tourSeconds = 0;
+  const playback = createJourneyPlayback();
   let reading = false;
-  let manualUntil = 0;
+  let touchHeld = false;
   let expectedScroll = window.scrollY;
+  let scrollStart = 0, scrollDistance = 1;
   const pointerTarget = new T.Vector2();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   function fitCamera(name, focus, zoom) {
@@ -199,20 +210,14 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   function draw(now) {
     frame = 0;
     if (!active || document.hidden) return;
-    if (!motion.matches && last && now - last < 1000 / 40) { schedule(); return; }
     const elapsed = (now - (last || now)) / 1000;
-    const dt = Math.min(elapsed, .08);
+    const dt = Math.min(elapsed, .05);
     last = now;
     const ease = 1 - Math.exp(-dt * 9);
-    if (!motion.matches) {
-      seconds += dt;
-      if (!reading && now >= manualUntil) {
-        tourSeconds = (tourSeconds + elapsed) % tourDuration;
-      }
-    }
-    const target = motion.matches ? 0 : tourProgressAt(tourSeconds);
-    progress = now < manualUntil && !motion.matches ? T.MathUtils.lerp(progress, target, ease) : target;
-    if (!motion.matches && now >= manualUntil) syncScroll();
+    if (!motion.matches) seconds += dt;
+    const playbackFrame = playback.step(dt, now, { reading, held: touchHeld, reducedMotion: motion.matches });
+    progress = playbackFrame.progress;
+    if (playbackFrame.syncScroll) syncScroll();
     uniforms.progress.value = progress;
     uniforms.time.value = seconds;
     uniforms.reveal.value = motion.matches ? 1 : Math.min(1, seconds / 1.5);
@@ -233,15 +238,8 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     if (!motion.matches) schedule();
   }
   function schedule() { if (active && !frame && !document.hidden) frame = requestAnimationFrame(draw); }
-  function scrollRange() {
-    return {
-      start: window.scrollY + root.getBoundingClientRect().top,
-      distance: Math.max(1, root.offsetHeight - host.clientHeight),
-    };
-  }
   function syncScroll() {
-    const { start, distance } = scrollRange();
-    const position = start + distance * tourSeconds / tourDuration;
+    const position = scrollStart + scrollDistance * progress;
     // Remember our own scroll position so its event cannot become user input.
     if (Math.abs(window.scrollY - position) > 1) {
       window.scrollTo({ top: position, behavior: "instant" });
@@ -250,14 +248,20 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   }
   function scroll() {
     if (motion.matches || Math.abs(window.scrollY - expectedScroll) <= 1) return;
-    const { start, distance } = scrollRange();
-    const position = T.MathUtils.clamp((window.scrollY - start) / distance, 0, 1);
-    tourSeconds = Math.min(tourDuration - .001, position * tourDuration);
+    playback.seek((window.scrollY - scrollStart) / scrollDistance, performance.now());
     expectedScroll = window.scrollY;
-    manualUntil = performance.now() + 1200;
     schedule();
   }
+  function takeControl() { playback.interact(performance.now()); schedule(); }
+  function touchStart() { touchHeld = true; takeControl(); }
+  function touchEnd(event) { touchHeld = event.touches.length > 0; takeControl(); }
+  function scrollKey(event) {
+    if (event.target.closest?.("input, textarea, select, button, a, [contenteditable=true]")) return;
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) takeControl();
+  }
   function resize() {
+    scrollStart = window.scrollY + root.getBoundingClientRect().top;
+    scrollDistance = Math.max(1, root.offsetHeight - host.clientHeight);
     renderer.setSize(host.clientWidth, host.clientHeight, false);
     uniforms.aspect.value = host.clientWidth / host.clientHeight;
     schedule();
@@ -272,7 +276,13 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   function contextLost(event) { event.preventDefault(); active = false; cancelAnimationFrame(frame); onFailure(); }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
+  observer.observe(root);
   window.addEventListener("scroll", scroll, { passive: true });
+  window.addEventListener("wheel", takeControl, { passive: true });
+  window.addEventListener("touchstart", touchStart, { passive: true });
+  window.addEventListener("touchend", touchEnd, { passive: true });
+  window.addEventListener("touchcancel", touchEnd, { passive: true });
+  window.addEventListener("keydown", scrollKey);
   window.addEventListener("pointermove", pointer, { passive: true });
   document.documentElement.addEventListener("pointerleave", resetPointer);
   document.addEventListener("visibilitychange", resume);
@@ -286,6 +296,11 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     dispose() {
       active = false; cancelAnimationFrame(frame); observer.disconnect();
       window.removeEventListener("scroll", scroll);
+      window.removeEventListener("wheel", takeControl);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchend", touchEnd);
+      window.removeEventListener("touchcancel", touchEnd);
+      window.removeEventListener("keydown", scrollKey);
       window.removeEventListener("pointermove", pointer);
       document.documentElement.removeEventListener("pointerleave", resetPointer);
       document.removeEventListener("visibilitychange", resume);
