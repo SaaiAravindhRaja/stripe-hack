@@ -6,13 +6,13 @@ A minimal terrarium storefront. The landing page opens a separate studio at `#st
 
 Use Node 20.19+ or 22.12+, then run `npm ci`, `npm run dev` and `npm run check`. Production output is dist/. The public Zo router serves it at /astranium/. Relative assets and hash navigation support the existing static host.
 
-## 3D landing
+## Immersive landing
 
-The landing uses a full-screen Three.js terrarium in a misty woodland. Native scrolling drives an eased camera orbit, a close-up of the plants and a return to the full specimen. Four short passages accompany the camera journey, with studio and plant-selection links available throughout. Back to the clearing resets the view.
+The landing uses the original forest, glass terrarium and macro photographs in an image-based WebGL composition. The subject, backdrop and mist move at different depths in response to the pointer. Native scrolling moves from the clearing through moss, fern canopy and a dewdrop, then returns to the clearing. Refractive aperture transitions connect the views. The camera movement is constrained to the photographic layers; the freely orbitable 3D model is available in the studio.
 
-The landing and studio share the textured terrarium geometry in src/components/terrariumScene.js. The landing renderer loads asynchronously and animates fern movement, condensation, wildlife and drifting particles at up to 30 frames per second. Dusk changes the lighting. Music starts only through its control. Rendering pauses in hidden tabs and disposes its resources when leaving the landing.
+Step inside and Keep exploring move to the next scene. The final Back to the clearing control returns to the opening. Studio and plant-selection links remain available throughout. Dusk blends the original evening imagery and cools the interior scenes. Music remains opt-in.
 
-Portrait screens place the terrarium above the copy. Reduced motion presents a static camera with direct access to the studio. The existing terrarium photograph appears while loading and remains available if WebGL or the scene module fails. The studio retains its illustrated fallback and keyboard rotation controls.
+The renderer loads asynchronously, caps its pixel ratio and renders at up to 40 frames per second. Reduced motion uses a static opening, with all purchase and selection actions available. A photographic HTML fallback remains visible if imagery or WebGL fails. Hidden tabs pause rendering, and leaving the landing disposes its GPU resources. The studio uses its original interactive 3D model, illustrated fallback and keyboard controls.
 
 ## Checkout
 

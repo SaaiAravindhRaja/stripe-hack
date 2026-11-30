@@ -1,187 +1,193 @@
 import * as T from "three";
-import { buildLandscape, contactShadow, contactShadowTexture } from "./terrariumScene.js";
-import greenhouse from "../assets/materials/greenhouse.webp";
-const surfaces = import.meta.glob("../assets/materials/*.webp", { eager: true, import: "default" });
+import forestUrl from "../assets/forest-clearing.webp";
+import mobileUrl from "../assets/forest-clearing-mobile.webp";
+import mobileNightUrl from "../assets/blue-hour-mobile.webp";
+import nightUrl from "../assets/blue-hour.webp";
+import bowlUrl from "../assets/fern-bowl-cutout.webp";
+import mossUrl from "../assets/journey/inside-glass.webp";
+import fernUrl from "../assets/journey/under-fern.webp";
+import dewUrl from "../assets/journey/dewdrop.webp";
+import mistUrl from "../assets/forest-mist.webp";
 
-export function createLandingScene(host, root, onMoment, onFailure) {
-  const renderer = new T.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  renderer.transmissionResolutionScale = .75;
+const fragmentShader = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D forest, night, mobile, mobileNight, bowl, moss, fern, dew, mist;
+uniform float aspect, progress, time, dusk, reveal;
+uniform vec2 pointer;
+uniform vec3 imageAspects;
+
+vec2 cover(vec2 uv, float imageAspect) {
+  vec2 ratio = vec2(min(1., aspect / imageAspect), min(1., imageAspect / aspect));
+  return (uv - .5) * ratio + .5;
+}
+vec3 detail(sampler2D photo, vec2 uv, float imageAspect, float zoom, vec2 pan) {
+  vec2 sampleUv = cover((uv - .5) / zoom + .5, imageAspect) + pan + pointer * .006;
+  return texture2D(photo, clamp(sampleUv, .002, .998)).rgb;
+}
+float aperture(vec2 uv, vec2 centre, float t) {
+  if (t <= 0.) return 0.;
+  if (t >= 1.) return 1.;
+  float radius = length((uv - centre) * vec2(aspect, 1.));
+  float reach = length(vec2(aspect, 1.));
+  return 1. - smoothstep(t * reach - .09, t * reach + .09, radius);
+}
+vec3 clearing(vec2 uv) {
+  bool portrait = aspect < 1.15;
+  float push = smoothstep(.015, .23, progress) * (1. - smoothstep(.80, .99, progress));
+  float width = portrait ? min(.84, .52 / aspect * 1.112) : min(.47, .78 / aspect * 1.112);
+  vec2 size = vec2(width, width * aspect / 1.112);
+  vec2 centre = portrait ? vec2(.5, .4 + size.y * .5) : vec2(.68, .52);
+  vec2 view = (uv - centre) / (1. + push * .55 + (1. - reveal) * .035) + centre;
+  vec2 bgUv = cover((view - .5) / 1.035 + .5, 1.777) + pointer * .004;
+  vec3 bg = mix(texture2D(forest, bgUv).rgb, texture2D(night, bgUv).rgb, dusk);
+  if (portrait) {
+    vec2 mobileUv = vec2((view.x - .5) * min(aspect,1.) + .5, view.y * .72);
+    mobileUv += pointer * .004;
+    bg = mix(texture2D(mobile, mobileUv).rgb, texture2D(mobileNight, mobileUv).rgb, dusk);
+  }
+  vec2 bowlCentre = centre + pointer * vec2(-.009, -.006);
+  vec2 shadowCentre = bowlCentre - vec2(0., size.y * .44);
+  vec2 shadowUv = (view - shadowCentre) / vec2(size.x * .46, size.y * .055);
+  float shadow = exp(-dot(shadowUv, shadowUv) * 1.6);
+  bg *= 1. - shadow * .76;
+  vec2 objectUv = (view - bowlCentre) / size + .5;
+  vec4 subject = texture2D(bowl, clamp(objectUv, 0., 1.));
+  subject.a *= step(0., objectUv.x) * step(objectUv.x, 1.) * step(0., objectUv.y) * step(objectUv.y, 1.);
+  subject.rgb *= mix(vec3(1.), vec3(.59,.70,.77), dusk);
+  vec3 colour = mix(bg, subject.rgb, subject.a);
+  // A moving foreground mist layer sits in front of the photographic subject.
+  vec2 mistUv = vec2(view.x * .8 + .08 + sin(time * .06) * .035, (view.y - .06) * 2.4);
+  vec4 haze = texture2D(mist, clamp(mistUv, 0., 1.));
+  float hazeMask = (1. - smoothstep(.24,.48,view.y)) * smoothstep(-.04,.12,view.y);
+  colour = mix(colour, haze.rgb, haze.a * hazeMask * .17);
+  return colour;
+}
+void main() {
+  vec2 uv = vUv;
+  bool portrait = aspect < 1.15;
+  vec2 centre = portrait ? vec2(.5,.67) : vec2(.68,.52);
+  float entering = smoothstep(.12, .27, progress);
+  float canopy = smoothstep(.43, .56, progress);
+  float droplet = smoothstep(.67, .79, progress);
+  float returning = smoothstep(.88, 1., progress);
+  // The refractive edge travels across the image with each glass-like reveal.
+  float wave = sin(entering * 3.14159) * .008;
+  vec2 delta = uv - centre;
+  vec2 warped = uv + normalize(delta + .0001) * wave * sin(length(delta) * 22. - entering * 8.);
+  vec3 colour = clearing(warped);
+  float mossTravel = smoothstep(.17, .49, progress);
+  vec3 mossColour = detail(moss, warped, imageAspects.x, 1.06 + mossTravel * .10, vec2(mix(.025,-.025,mossTravel), mix(-.025,.025,mossTravel)));
+  colour = mix(colour, mossColour, aperture(uv,centre,entering));
+  vec3 fernColour = detail(fern, uv, imageAspects.y, 1.08 + .07 * smoothstep(.49,.7,progress), vec2(.015,-.015));
+  colour = mix(colour, fernColour, aperture(uv,vec2(.56,.65),canopy));
+  vec3 dewColour = detail(dew, uv, imageAspects.z, 1.04 + .12 * smoothstep(.73,.9,progress), vec2(0.,0.));
+  colour = mix(colour, dewColour, aperture(uv,vec2(.52,.51),droplet));
+  colour = mix(colour, clearing(uv), aperture(uv,vec2(.5,.5),returning));
+  float interior = entering * (1. - returning);
+  colour *= mix(vec3(1.), vec3(.60,.73,.82), dusk * interior);
+  float edge = sin(entering * 3.14159) * exp(-pow(length(delta * vec2(aspect,1.)) - entering * length(vec2(aspect,1.)),2.) * 500.);
+  colour += vec3(.12,.15,.08) * edge;
+  colour *= .98 + .02 * smoothstep(0., .4, reveal);
+  gl_FragColor = vec4(colour,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+export async function createLandingScene(host, root, onMoment, onFailure) {
+  const loader = new T.TextureLoader();
+  const urls = { forest: forestUrl, night: nightUrl, mobile: mobileUrl, mobileNight: mobileNightUrl, bowl: bowlUrl, moss: mossUrl, fern: fernUrl, dew: dewUrl, mist: mistUrl };
+  const textures = {};
+  const loaded = await Promise.allSettled(Object.entries(urls).map(async ([name, url]) => {
+    const texture = await loader.loadAsync(url);
+    texture.colorSpace = T.SRGBColorSpace;
+    textures[name] = texture;
+  }));
+  if (loaded.some(result => result.status === "rejected")) {
+    Object.values(textures).forEach(texture => texture.dispose());
+    throw new Error("Landing imagery could not load");
+  }
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power" }); }
+  catch (error) { Object.values(textures).forEach(texture => texture.dispose()); throw error; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.outputColorSpace = T.SRGBColorSpace;
   host.append(renderer.domElement);
   const scene = new T.Scene();
-  scene.background = new T.Color("#263c32");
-  scene.fog = new T.FogExp2("#263c32", .075);
-  const camera = new T.PerspectiveCamera(38, 1, .06, 70);
-  const textures = { contact: contactShadowTexture() };
-  let active = true, frame = 0, last = 0, seconds = 0, progress = 0, moment = -1;
-  let dusk = false;
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const uniforms = Object.fromEntries(Object.entries(textures).map(([name, value]) => [name, { value }]));
+  Object.assign(uniforms, {
+    aspect: { value: 1 }, progress: { value: 0 }, time: { value: 0 }, dusk: { value: 0 }, reveal: { value: 0 },
+    pointer: { value: new T.Vector2() },
+    imageAspects: { value: new T.Vector3(...["moss", "fern", "dew"].map(name => textures[name].image.width / textures[name].image.height)) },
+  });
+  const geometry = new T.PlaneGeometry(2, 2);
+  const material = new T.ShaderMaterial({ uniforms, fragmentShader, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }", depthTest: false, depthWrite: false });
+  scene.add(new T.Mesh(geometry, material));
+  let active = true, frame = 0, last = 0, seconds = 0, progress = 0, moment = 0, nightTarget = 0;
+  const pointerTarget = new T.Vector2();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const loader = new T.TextureLoader();
-  const loaded = () => { if (active) schedule(); };
-  for (const [path, url] of Object.entries(surfaces)) {
-    const name = path.split("/").pop().split(".")[0];
-    if (["garden", "greenhouse"].includes(name)) continue;
-    const texture = loader.load(url, loaded);
-    texture.colorSpace = T.SRGBColorSpace;
-    texture.wrapS = texture.wrapT = T.RepeatWrapping;
-    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-    textures[name] = texture;
-  }
-  const environment = loader.load(greenhouse, loaded);
-  environment.mapping = T.EquirectangularReflectionMapping;
-  environment.colorSpace = T.SRGBColorSpace;
-  scene.environment = environment;
-  scene.environmentIntensity = .7;
-  const landscape = buildLandscape({ vessel: "bowl", plant: "fern", ground: "slate", miniature: "none" }, textures);
-  landscape.splitGlass(0, 0);
-  scene.add(landscape.group);
-
-  const fill = new T.HemisphereLight(0xe1ebcf, 0x293d2e, 1.5);
-  const sun = new T.DirectionalLight(0xffedc3, 3.3);
-  sun.position.set(-3, 6, 4);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: .5, far: 20 });
-  sun.shadow.normalBias = .018;
-  const rim = new T.DirectionalLight(0xc5e3da, 2.5);
-  rim.position.set(3, 3, -4);
-  scene.add(fill, sun, rim);
-
-  const ground = new T.Mesh(new T.PlaneGeometry(100, 100), new T.MeshStandardMaterial({ color: "#3d4f3e", roughness: 1, map: textures.earth }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -.23;
-  ground.receiveShadow = true;
-  // A separate repeat leaves the model's soil texture unchanged.
-  const floorTexture = textures.earth.clone();
-  floorTexture.repeat.set(45, 45);
-  ground.material.map = floorTexture;
-  const shadow = contactShadow(textures.contact, 1.65, -.225, .85);
-  scene.add(ground, shadow);
-  const scenery = new T.Group();
-  const stoneGeometry = new T.IcosahedronGeometry(1, 2);
-  const stoneMaterial = new T.MeshStandardMaterial({ color: "#69715c", roughness: 1, map: textures.rock });
-  const trunkGeometry = new T.CylinderGeometry(.12, .3, 12, 7);
-  const trunkMaterial = new T.MeshStandardMaterial({ color: "#26392d", roughness: 1, map: textures.bark });
-  const crownGeometry = new T.IcosahedronGeometry(1, 1);
-  const crownMaterial = new T.MeshStandardMaterial({ color: "#334b34", roughness: 1 });
-  for (let i = 0; i < 36; i++) {
-    const angle = i * 2.39996;
-    const radius = 4 + (i % 7) * 1.6;
-    const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
-    const rock = new T.Mesh(stoneGeometry, stoneMaterial);
-    rock.position.set(x, -.25, z);
-    rock.scale.set(.35 + i % 3 * .4, .25 + i % 4 * .15, .5 + i % 2 * .3);
-    rock.rotation.set(i, i * .8, i * .2);
-    rock.receiveShadow = true;
-    scenery.add(rock);
-    if (z > 2) continue;
-    const tree = new T.Mesh(trunkGeometry, trunkMaterial);
-    tree.position.set(x, 4.8, z - 5);
-    tree.rotation.z = Math.sin(i) * .12;
-    const crown = new T.Mesh(crownGeometry, crownMaterial);
-    crown.position.set(x, 8.5 + i % 3, z - 5);
-    crown.scale.set(3, 2.4, 3);
-    scenery.add(tree, crown);
-  }
-  scene.add(scenery);
-  const dustGeometry = new T.BufferGeometry();
-  const dustPositions = new Float32Array(100 * 3);
-  for (let i = 0; i < 100; i++) {
-    dustPositions[i * 3] = Math.sin(i * 127.1) * 7;
-    dustPositions[i * 3 + 1] = .3 + (i % 17) * .24;
-    dustPositions[i * 3 + 2] = Math.cos(i * 311.7) * 7;
-  }
-  dustGeometry.setAttribute("position", new T.BufferAttribute(dustPositions, 3));
-  const dust = new T.Points(dustGeometry, new T.PointsMaterial({ color: "#e6eac3", size: .018, transparent: true, opacity: .5, alphaMap: textures.contact, depthWrite: false }));
-  scene.add(dust);
-
-  const poses = [
-    { at: 0, angle: .55, radius: 6.2, height: 2.65, target: .8 },
-    { at: .33, angle: -.7, radius: 5, height: 2.4, target: .9 },
-    { at: .68, angle: -1.25, radius: 3.3, height: 2.5, target: .85 },
-    { at: 1, angle: .25, radius: 6.2, height: 2.8, target: .8 },
-  ];
-  const targetPoint = new T.Vector3();
+  const thresholds = [.22,.51,.76,.94];
   function draw(now) {
     frame = 0;
     if (!active || document.hidden) return;
-    if (!motion.matches && last && now - last < 1000 / 30) { schedule(); return; }
-    const dt = Math.min((now - (last || now)) / 1000, .08);
+    if (!motion.matches && last && now - last < 1000 / 40) { schedule(); return; }
+    const dt = Math.min((now - (last || now - 16)) / 1000, .08);
     last = now;
     const distance = Math.max(1, root.offsetHeight - host.clientHeight);
     const target = motion.matches ? 0 : T.MathUtils.clamp(-root.getBoundingClientRect().top / distance, 0, 1);
-    progress += (target - progress) * (1 - Math.exp(-dt * 8));
-    if (Math.abs(target - progress) < .0001 || motion.matches) progress = target;
-    let index = poses.findIndex(pose => pose.at >= progress);
-    index = Math.max(1, index);
-    const a = poses[index - 1], b = poses[index];
-    const t = T.MathUtils.smoothstep(progress, a.at, b.at);
-    const mix = key => T.MathUtils.lerp(a[key], b[key], t);
-    const portrait = camera.aspect < 1.15;
-    const radius = mix("radius") * (portrait ? 1.15 : 1);
-    camera.position.set(Math.sin(mix("angle")) * radius, mix("height"), Math.cos(mix("angle")) * radius);
-    targetPoint.set(0, mix("target"), 0);
-    camera.lookAt(targetPoint);
-    // Offset the optical centre to leave room for the copy beside/below the specimen.
-    camera.setViewOffset(host.clientWidth, host.clientHeight, portrait ? 0 : -host.clientWidth * .17, portrait ? host.clientHeight * .16 : 0, host.clientWidth, host.clientHeight);
-    const nextMoment = progress < .17 ? 0 : progress < .49 ? 1 : progress < .82 ? 2 : 3;
-    if (nextMoment !== moment) { moment = nextMoment; onMoment(moment); }
-    if (!motion.matches) {
-      seconds += dt;
-      landscape.updateEnvironment(seconds);
-      landscape.moveWildlife(seconds);
-      dust.rotation.y = seconds * .012;
-      dust.position.y = Math.sin(seconds * .3) * .12;
-    }
+    const ease = 1 - Math.exp(-dt * 9);
+    progress = motion.matches ? 0 : T.MathUtils.lerp(progress, target, ease);
+    if (Math.abs(target - progress) < .0001) progress = target;
+    seconds += motion.matches ? 0 : dt;
+    uniforms.progress.value = progress;
+    uniforms.time.value = seconds;
+    uniforms.reveal.value = motion.matches ? 1 : Math.min(1, seconds / 1.5);
+    if (motion.matches) uniforms.pointer.value.set(0, 0);
+    else uniforms.pointer.value.lerp(pointerTarget, ease);
+    uniforms.dusk.value = motion.matches ? nightTarget : T.MathUtils.lerp(uniforms.dusk.value, nightTarget, ease);
+    const next = thresholds.filter(threshold => progress >= threshold).length;
+    if (next !== moment) { moment = next; onMoment(moment); }
+    root.style.setProperty("--travel", progress);
     renderer.render(scene, camera);
-    if (!motion.matches || progress !== target) schedule();
+    if (!motion.matches) schedule();
   }
   function schedule() { if (active && !frame && !document.hidden) frame = requestAnimationFrame(draw); }
   function resize() {
-    const w = host.clientWidth, h = host.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.fov = camera.aspect < 1.15 ? 48 : 38;
-    camera.updateProjectionMatrix();
+    renderer.setSize(host.clientWidth, host.clientHeight, false);
+    uniforms.aspect.value = host.clientWidth / host.clientHeight;
     schedule();
   }
-  function visibility() { last = 0; schedule(); }
-  function contextLost(event) { event.preventDefault(); cancelAnimationFrame(frame); active = false; onFailure(); }
-  renderer.domElement.addEventListener("webglcontextlost", contextLost);
+  function pointer(event) {
+    if (event.pointerType === "touch") return;
+    pointerTarget.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2);
+    schedule();
+  }
+  function resetPointer() { pointerTarget.set(0, 0); schedule(); }
+  function resume() { last = 0; schedule(); }
+  function contextLost(event) { event.preventDefault(); active = false; cancelAnimationFrame(frame); onFailure(); }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   window.addEventListener("scroll", schedule, { passive: true });
-  document.addEventListener("visibilitychange", visibility);
+  window.addEventListener("pointermove", pointer, { passive: true });
+  document.documentElement.addEventListener("pointerleave", resetPointer);
+  document.addEventListener("visibilitychange", resume);
   motion.addEventListener("change", schedule);
+  renderer.domElement.addEventListener("webglcontextlost", contextLost);
   resize();
   return {
-    setDusk(value) {
-      dusk = value;
-      scene.background.set(dusk ? "#101f2a" : "#263c32");
-      scene.fog.color.copy(scene.background);
-      sun.color.set(dusk ? "#acc9ef" : "#ffedc3");
-      sun.intensity = dusk ? 2 : 3.3;
-      fill.intensity = dusk ? .9 : 1.5;
-      scene.environmentIntensity = dusk ? .35 : .7;
-      schedule();
-    },
+    setDusk(value) { nightTarget = Number(value); schedule(); },
     dispose() {
-      active = false;
-      cancelAnimationFrame(frame);
-      observer.disconnect();
+      active = false; cancelAnimationFrame(frame); observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pointermove", pointer);
+      document.documentElement.removeEventListener("pointerleave", resetPointer);
+      document.removeEventListener("visibilitychange", resume);
       motion.removeEventListener("change", schedule);
       renderer.domElement.removeEventListener("webglcontextlost", contextLost);
-      landscape.dispose();
-      for (const geometry of [ground.geometry, shadow.geometry, stoneGeometry, trunkGeometry, crownGeometry, dustGeometry]) geometry.dispose();
-      for (const material of [ground.material, shadow.material, stoneMaterial, trunkMaterial, crownMaterial, dust.material]) material.dispose();
+      geometry.dispose(); material.dispose();
       Object.values(textures).forEach(texture => texture.dispose());
-      floorTexture.dispose(); environment.dispose(); sun.shadow.dispose();
       renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     },
   };
