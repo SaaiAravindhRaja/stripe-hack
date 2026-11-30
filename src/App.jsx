@@ -6,7 +6,8 @@ import lanternGarden from "./assets/landscapes/lantern-garden.webp";
 import veinedGrove from "./assets/landscapes/veined-grove.webp";
 import TerrariumQuiz from "./components/TerrariumQuiz.jsx";
 import glasshouse from "./assets/astranium-glasshouse.svg";
-import woodland from "./assets/woodland.webp";
+import forestBowl from "./assets/forest-bowl.webp";
+import forestBowlMobile from "./assets/forest-bowl-mobile.webp";
 
 const Preview = lazy(() => import("./components/KitPreview.jsx"));
 const landscapeImages = { "Fern crossing": fernCrossing, "Lantern garden": lanternGarden, "Veined grove": veinedGrove };
@@ -217,7 +218,7 @@ export default function App() {
   }, [studio, quiz]);
   return (
     <>
-      <header>
+      <header className={!studio && !quiz ? "forest-header" : undefined}>
         <a className="brand" href="#home" aria-label="Astranium home">
           <img className="mark" src={glasshouse} width="40" height="40" alt="" />
           Astranium
@@ -237,6 +238,11 @@ export default function App() {
         }} />
       ) : (
         <main className="landing">
+          <picture className="forest-scene">
+            <source media="(max-width: 760px), (max-width: 1024px) and (orientation: portrait)" srcSet={forestBowlMobile} />
+            <img src={forestBowl} width="1672" height="941" fetchPriority="high"
+              alt="A sunlit glass bowl of ferns, moss and stone rests on the shaded rainforest floor." />
+          </picture>
           <section className="intro">
             <h1>
               A forest
@@ -244,8 +250,7 @@ export default function App() {
               <i>in miniature.</i>
             </h1>
             <p>
-              Design a terrarium for your space. Choose the glass, planting and
-              ground cover, then see them come together in 3D.
+              Shape a little world of fern, moss and stone. Choose your glass and plant it in the 3D studio.
             </p>
             <div className="landing-actions">
               <a className="primary" href="#studio">
@@ -254,17 +259,6 @@ export default function App() {
               <a className="text-link" href="#quiz">Help me choose</a>
             </div>
           </section>
-          <figure>
-            <img
-              src={woodland}
-              alt="A round glass terrarium filled with moss, miniature ferns and dark slate in afternoon light"
-              fetchPriority="high"
-            />
-            <figcaption>
-              <b>Woodland bowl</b>
-              <span>Button fern · Moss · Slate</span>
-            </figcaption>
-          </figure>
         </main>
       )}
     </>

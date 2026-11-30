@@ -31,7 +31,6 @@ textarea:focus-visible,
   outline-offset: 4px;
 }
 header,
-.landing,
 .studio {
   width: min(1440px, 91%);
   margin: auto;
@@ -64,35 +63,15 @@ header {
 .nav span {
   margin-left: 8px;
 }
-.landing {
-  display: grid;
-  grid-template-columns: 0.82fr 1.18fr;
-  align-items: center;
-  gap: clamp(20px, 4vw, 80px);
-  padding: clamp(44px, 7vh, 100px) 0;
-}
-.intro h1,
 h1,
 h2 {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   margin: 0;
 }
-.intro h1 {
-  font-size: clamp(62px, 6.65vw, 108px);
-  line-height: 1.01;
-  letter-spacing: -0.066em;
-}
 h1 i {
   font-weight: 400;
   color: #58704c;
-}
-.intro p {
-  font-size: clamp(16px, 1.24vw, 20px);
-  line-height: 1.6;
-  color: #536057;
-  max-width: 36ch;
-  margin: 29px 0 32px;
 }
 .primary {
   display: inline-flex;
@@ -560,23 +539,8 @@ dl div {
   .brand {
     font-size: 27px;
   }
-  .landing,
   .workspace {
     grid-template-columns: 1fr;
-  }
-  .landing {
-    padding: 34px 0;
-    gap: 29px;
-  }
-  .intro h1 {
-    font-size: clamp(57px, 11vw, 82px);
-  }
-  .intro p {
-    margin: 16px 0 21px;
-  }
-  .landing figure img {
-    height: auto;
-    aspect-ratio: 1.4;
   }
   .workspace {
     gap: 23px;
@@ -807,3 +771,101 @@ dl div {
 .swatch.none { background: linear-gradient(135deg, transparent 47%, #9aa697 48% 52%, transparent 53%); }
 .swatch.bridge { background: url("./assets/materials/wood.webp") center / cover; }
 .swatch.lantern { background: url("./assets/materials/rock.webp") center / cover; }
+
+
+.forest-header {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  width: 88%;
+  color: #faf7e9;
+  border-color: rgb(253 248 223 / 26%);
+}
+.landing {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: 120px 6vw 72px;
+  background: #101e16;
+  color: #faf7e9;
+}
+.forest-scene, .forest-scene img, .forest-scene::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.forest-scene {
+  z-index: -1;
+}
+.forest-scene img {
+  object-fit: cover;
+  object-position: 70% center;
+}
+.forest-scene::after {
+  content: "";
+  background: linear-gradient(90deg, rgb(7 21 15 / 82%), rgb(8 25 17 / 58%) 32%, transparent 62%),
+    linear-gradient(180deg, rgb(8 21 14 / 28%), transparent 25%);
+}
+.intro {
+  max-width: 44vw;
+}
+.intro h1 {
+  font-size: clamp(68px, 7.7vw, 136px);
+  line-height: .97;
+  letter-spacing: -.058em;
+}
+.intro h1 i {
+  color: #d6e6b6;
+}
+.intro p {
+  max-width: 34ch;
+  font-size: clamp(16px, 1.22vw, 20px);
+  line-height: 1.55;
+  margin: 24px 0 30px;
+}
+.landing .primary {
+  background: #e4edc6;
+  color: #192c1d;
+  border-radius: 99px;
+}
+.landing .primary:hover {
+  background: #f4f8df;
+}
+.landing .text-link {
+  color: inherit;
+  text-decoration-color: #a0b292;
+}
+.landing a:focus-visible, .forest-header a:focus-visible {
+  outline-color: #fff8c9;
+}
+@media (max-width: 760px), (max-width: 1024px) and (orientation: portrait) {
+  .landing {
+    grid-template-rows: minmax(320px, 1fr) auto;
+    padding: 0;
+  }
+  .forest-scene {
+    position: relative;
+    align-self: stretch;
+    min-height: min(65svh, 85vw);
+  }
+  .forest-scene img {
+    object-position: center 54%;
+  }
+  .forest-scene::after {
+    background: linear-gradient(0deg, #101e16, transparent 25%),
+      linear-gradient(180deg, rgb(4 18 10 / 65%), transparent 22%);
+  }
+  .intro {
+    max-width: none;
+    padding: 10px 6vw max(30px, env(safe-area-inset-bottom));
+  }
+  .intro h1 {
+    font-size: clamp(54px, 12vw, 85px);
+  }
+  .intro p {
+    margin: 16px 0 20px;
+  }
+}
