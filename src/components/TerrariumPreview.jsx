@@ -49,13 +49,18 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
         <stop offset=".5" stopColor="#d0ede2" stopOpacity=".07" />
         <stop offset="1" stopColor="#9dcabc" stopOpacity=".34" />
       </linearGradient>
+      <radialGradient id={`${id}-contact`}>
+        <stop stopColor="#172016" stopOpacity=".64" />
+        <stop offset=".57" stopColor="#172016" stopOpacity=".40" />
+        <stop offset="1" stopColor="#172016" stopOpacity="0" />
+      </radialGradient>
     </defs>
     <rect width="560" height="370" fill={theme.wall} />
     <circle cx="425" cy="85" r="105" fill={theme.glow} opacity=".35" />
     <path d="M45 0V300M0 130H140M140 0V300" stroke={theme.shelf} opacity=".2" strokeWidth="3" />
     <rect y="303" width="560" height="67" fill={theme.shelf} />
     <path d="M0 322H560M60 350H420" stroke="#fff" strokeOpacity=".15" />
-    <ellipse cx="285" cy="319" rx="153" ry="16" fill="#26392a" opacity=".18" />
+    <ellipse cx="299" cy="320" rx="166" ry="21" fill={`url(#${id}-contact)`} />
     <g className="diagram-model">
     {["left", "right"].map(side => <g key={side} className={`diagram-glass-${side}`}>
       <g clipPath={`url(#${id}-${side})`}>

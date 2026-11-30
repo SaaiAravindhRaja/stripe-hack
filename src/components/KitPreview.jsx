@@ -10,6 +10,30 @@ const surfaceImages = import.meta.glob("../assets/materials/*.webp", { eager: tr
 import TerrariumPreview from "./TerrariumPreview.jsx";
 import { options } from "../domain/kit.js";
 
+function contactShadowTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext("2d");
+  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, "#fff");
+  gradient.addColorStop(.60, "#fff");
+  gradient.addColorStop(.77, "#777");
+  gradient.addColorStop(1, "#000");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  return new T.CanvasTexture(canvas);
+}
+
+function contactShadow(texture, radius, height, opacity) {
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(radius * 2, radius * 2),
+    new T.MeshBasicMaterial({ color: 0x130e09, alphaMap: texture, transparent: true, opacity, depthWrite: false }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = height;
+  return shadow;
+}
+
 function buildLandscape(kit, textures) {
   const group = new T.Group();
   const layers = Object.fromEntries(["bowl", "soil", "plants", "decor", "wildlife"].map(name => {
@@ -53,6 +77,10 @@ function buildLandscape(kit, textures) {
     add(new T.CylinderGeometry(radius, radius, height, 96), height === 0.12 ? plate : material(colour), 0, y, 0);
   }
   const dome = kit.vessel === "dome";
+  const seatShadow = contactShadow(textures.contact, dome ? 1.2 : .88, -.024, .56);
+  layers.bowl.add(seatShadow);
+  geometries.add(seatShadow.geometry);
+  materials.set("seatShadow", seatShadow.material);
   const profile = dome
     ? [
         [0.94, 0],
@@ -421,13 +449,15 @@ function buildLandscape(kit, textures) {
   updateEnvironment(0);
   moveWildlife(0);
   group.traverse((mesh) => {
-    if (!mesh.isMesh || mesh.material === glass || mesh.material === glassEdge || mesh.material === water) return;
+    if (!mesh.isMesh || mesh.material.transparent || mesh.material === glass || mesh.material === glassEdge) return;
     mesh.receiveShadow = true;
-    mesh.castShadow = !mesh.isInstancedMesh || mesh.geometry === leaf;
+    mesh.castShadow = !mesh.isInstancedMesh || mesh.geometry === leaf || mesh.parent === layers.decor;
   });
   return {
     group, layers, moveWildlife, updateEnvironment,
     splitGlass(spread, angle) {
+      seatShadow.material.opacity = .56 * (1 - spread);
+      seatShadow.visible = spread < 1;
       glassAssembly.rotation.y = angle;
       for (const { half, edges, direction } of glassHalves) {
         half.position.x = direction * 1.15 * spread;
@@ -467,7 +497,7 @@ export default function KitPreview({ kit }) {
     camera.position.set(2.9, 2.23, 3.7);
     let active = true;
     const loader = new T.TextureLoader();
-    const textures = {};
+    const textures = { contact: contactShadowTexture() };
     const loaded = () => { if (active) draw(); };
     for (const [path,url] of Object.entries(surfaceImages)) {
       const key = path.split("/").pop().split(".")[0];
@@ -492,20 +522,23 @@ export default function KitPreview({ kit }) {
       new T.MeshStandardMaterial({color: "#a6abb2", map: textures.wood, roughness: .95}));
     table.position.y = -.295;
     table.receiveShadow = true;
-    scene.add(table);
+    const tableShadow = contactShadow(textures.contact, 1.64, -.214, .84);
+    scene.add(table, tableShadow);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     renderer.transmissionResolutionScale = 1;
-    scene.add(new T.HemisphereLight(0xfff6e2, 0x506046, 0.62));
-    const sun = new T.DirectionalLight(0xfff5de, 1.55);
-    sun.position.set(-3, 5, 3);
+    const fill = new T.HemisphereLight(0xfff6e2, 0x506046);
+    scene.add(fill);
+    const sun = new T.DirectionalLight(0xfff5de);
+    sun.position.set(-3.8, 5, 2.7);
     sun.castShadow = true;
     Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.2, far: 14 });
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.mapSize.set(1024,1024);
-    sun.shadow.normalBias = 0.009;
+    sun.shadow.bias = -.0001;
+    sun.shadow.normalBias = .005;
     scene.add(sun);
-    const rimLight = new T.DirectionalLight(0xd1edff, 2.4);
+    const rimLight = new T.DirectionalLight(0xd1edff);
     rimLight.position.set(2, 3, -3);
     scene.add(rimLight);
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -558,12 +591,14 @@ export default function KitPreview({ kit }) {
       camera.updateProjectionMatrix();
       draw();
     }
-    runtime.current = { scene, draw, controls, camera, sun, rimLight, textures, positionLayers, splitAngle: 0 };
+    runtime.current = { scene, draw, controls, camera, sun, fill, rimLight, textures, positionLayers, splitAngle: 0 };
     return () => {
       active = false;
       runtime.current = null;
       table.material.dispose();
       table.geometry.dispose();
+      tableShadow.material.dispose();
+      tableShadow.geometry.dispose();
       sun.shadow.dispose();
       Object.values(textures).forEach(texture => texture.dispose());
       observer.disconnect();
@@ -645,13 +680,15 @@ export default function KitPreview({ kit }) {
   }, []);
   useEffect(() => {
     if (!runtime.current) return;
-    const { sun, rimLight, draw, scene } = runtime.current;
+    const { sun, fill, rimLight, draw, scene } = runtime.current;
     scene.backgroundIntensity = dusk ? 0.44 : 1.10;
-    scene.environmentIntensity = dusk ? 0.60 : 1.1;
+    scene.environmentIntensity = dusk ? 0.60 : 0.95;
+    fill.intensity = dusk ? 0.46 : 0.48;
     sun.color.set(dusk ? 0xc7dbff : 0xffedc8);
-    sun.intensity = dusk ? 0.8 : 2.1;
+    sun.intensity = dusk ? 1.35 : 2.35;
+    sun.shadow.radius = dusk ? 6 : 3.5;
     rimLight.color.set(dusk ? 0xb4caff : 0xffe4ae);
-    rimLight.intensity = dusk ? 3.0 : 1.7;
+    rimLight.intensity = dusk ? 1.45 : 1.02;
     draw();
   }, [dusk]);
   const description = Object.keys(kit)

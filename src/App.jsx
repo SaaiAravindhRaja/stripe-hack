@@ -4,10 +4,15 @@ import { plants } from "./domain/model.js";
 import fernCrossing from "./assets/landscapes/fern-crossing.webp";
 import lanternGarden from "./assets/landscapes/lantern-garden.webp";
 import veinedGrove from "./assets/landscapes/veined-grove.webp";
+import ForestMusic from "./components/ForestMusic.jsx";
 import TerrariumQuiz from "./components/TerrariumQuiz.jsx";
 import glasshouse from "./assets/astranium-glasshouse.svg";
-import forestBowl from "./assets/forest-bowl.webp";
-import forestBowlMobile from "./assets/forest-bowl-mobile.webp";
+import forestClearing from "./assets/forest-clearing.webp";
+import blueHour from "./assets/blue-hour.webp";
+import blueHourMobile from "./assets/blue-hour-mobile.webp";
+import ladybird from "./assets/ladybird.webp";
+import fernBowl from "./assets/fern-bowl-cutout.webp";
+import forestClearingMobile from "./assets/forest-clearing-mobile.webp";
 
 const Preview = lazy(() => import("./components/KitPreview.jsx"));
 const landscapeImages = { "Fern crossing": fernCrossing, "Lantern garden": lanternGarden, "Veined grove": veinedGrove };
@@ -199,6 +204,7 @@ function Studio({ kit, setKit }) {
 }
 
 export default function App() {
+  const [dusk, setDusk] = useState(false);
   const [route, setRoute] = useState(location.hash);
   const studio = route === "#studio";
   const quiz = route === "#quiz";
@@ -223,6 +229,19 @@ export default function App() {
           <img className="mark" src={glasshouse} width="40" height="40" alt="" />
           Astranium
         </a>
+        {!studio && !quiz && (
+          <div className="forest-controls">
+            <button type="button" className="forest-light-switch" aria-pressed={dusk}
+              onClick={() => setDusk(active => !active)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.6" aria-hidden="true">
+                <path d="M20.4 14.2A8.8 8.8 0 0 1 9.8 3.6a8.8 8.8 0 1 0 10.6 10.6Z" />
+              </svg>
+              Dusk
+            </button>
+            <ForestMusic />
+          </div>
+        )}
         {(studio || quiz) && (
           <a className="nav" href="#home">
             Back to home <span aria-hidden="true">↗</span>
@@ -237,12 +256,38 @@ export default function App() {
           location.hash = "#studio";
         }} />
       ) : (
-        <main className="landing">
-          <picture className="forest-scene">
-            <source media="(max-width: 760px), (max-width: 1024px) and (orientation: portrait)" srcSet={forestBowlMobile} />
-            <img src={forestBowl} width="1672" height="941" fetchPriority="high"
-              alt="A sunlit glass bowl of ferns, moss and stone rests on the shaded rainforest floor." />
-          </picture>
+        <main className="landing" data-light={dusk ? "dusk" : "daylight"}>
+          <div className="forest-scene">
+            <picture>
+              <source media="(max-width: 760px), (max-width: 1024px) and (orientation: portrait)" srcSet={forestClearingMobile} />
+              <img className="forest-backdrop" src={forestClearing} width="1672" height="941" fetchPriority="high"
+                alt="" />
+            </picture>
+            <picture>
+              <source media="(max-width: 760px), (max-width: 1024px) and (orientation: portrait)" srcSet={blueHourMobile} />
+              <img className="forest-backdrop evening-clearing" src={blueHour} width="1672" height="941"
+                fetchPriority="low" alt="" />
+            </picture>
+            <div className="canopy-light" aria-hidden="true" />
+            <div className="canopy-rain" aria-hidden="true" />
+            <div className="forest-mist" aria-hidden="true" />
+            <div className="forest-stage">
+              <div className="forest-vessel">
+                <img className="vessel-cutout" width="940" height="845" src={fernBowl} fetchPriority="high"
+                  alt="A ladybird explores the moss and stone beneath the ferns in a glass terrarium." />
+                <svg className="vessel-wildlife" viewBox="0 0 400 360" preserveAspectRatio="none" aria-hidden="true">
+                  <g className="moss-walker">
+                    <g stroke="#34271b" strokeWidth=".7" strokeLinecap="round" fill="none">
+                      <path className="walking-legs" d="M3 -2.5l2 -1.6 1.6 -.2 M-1 2.5l-.4 1.8 -1.4 1 M-4 -2l-2 -1.2 -1.2 .2" />
+                      <path className="walking-legs stride-back" d="M3 2.5l2 1.6 1.6 .2 M-1 -2.5l-.4 -1.8 -1.4 -1 M-4 2l-2 1.2 -1.2 -.2" />
+                    </g>
+                    <image href={ladybird} x="-7.5" y="-5" width="15" height="10" />
+                  </g>
+                </svg>
+                <div className="bowl-dew" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+              </div>
+            </div>
+          </div>
           <section className="intro">
             <h1>
               A forest
