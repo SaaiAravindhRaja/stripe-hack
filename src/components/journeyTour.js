@@ -75,23 +75,23 @@ export function returnFlightAt(progress) {
   };
 }
 
-export const tourDuration = 72;
+export const tourDuration = 20;
 const timedStops = [
   { seconds: 0, progress: 0 },
-  { seconds: 5, progress: 0 },
-  { seconds: 9, progress: .15 },
-  { seconds: 12, progress: .15 },
-  { seconds: 16, progress: .30 },
-  { seconds: 21, progress: .30 },
-  { seconds: 25, progress: .43 },
-  { seconds: 29, progress: .43 },
-  { seconds: 33, progress: .55 },
-  { seconds: 37, progress: .55 },
-  { seconds: 43, progress: .70 },
-  { seconds: 48, progress: .70 },
-  { seconds: 54, progress: .84 },
-  { seconds: 59, progress: .84 },
-  { seconds: 67, progress: 1 },
+  { seconds: .9, progress: 0 },
+  { seconds: 2.4, progress: .15 },
+  { seconds: 2.9, progress: .15 },
+  { seconds: 4.35, progress: .30 },
+  { seconds: 5.25, progress: .30 },
+  { seconds: 6.65, progress: .43 },
+  { seconds: 7.45, progress: .43 },
+  { seconds: 8.9, progress: .55 },
+  { seconds: 9.75, progress: .55 },
+  { seconds: 11.6, progress: .70 },
+  { seconds: 12.55, progress: .70 },
+  { seconds: 14.45, progress: .84 },
+  { seconds: 15.45, progress: .84 },
+  { seconds: 18.9, progress: 1 },
   { seconds: tourDuration, progress: 1 },
 ];
 

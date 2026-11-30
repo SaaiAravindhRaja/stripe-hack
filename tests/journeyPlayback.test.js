@@ -62,12 +62,13 @@ test("held touches and reading pause autoplay; stalled frames cannot teleport", 
   assert.ok(Math.abs(after - before) < .001);
 });
 
-test("loop wraps directly between matching home poses, never backwards through scenes", () => {
+test("a 20-second loop wraps directly between matching home poses", () => {
   const playback = createJourneyPlayback();
   let previous = 0, wraps = 0;
-  for (let i = 1; i < 75 * 60; i++) {
+  for (let i = 1; i <= 21 * 60; i++) {
     const { progress } = playback.step(1 / 60, i * 1000 / 60);
     if (progress < previous - .01) {
+      assert.ok(Math.abs(i / 60 - 20) <= 1 / 60);
       assert.ok(previous > .9999 && progress < .0001);
       wraps++;
     }

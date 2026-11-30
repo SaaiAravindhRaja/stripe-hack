@@ -29,7 +29,8 @@ test("return settles into the opening copy and pose before the timeline wraps", 
   assert.equal(returnFlightAt(0).copyOpacity, 1);
   assert.deepEqual(tourStops.at(-1).title, tourStops[0].title);
   assert.equal(tourStops.at(-1).text, tourStops[0].text);
-  assert.equal(tourProgressAt(67), 1);
+  assert.equal(tourDuration, 20);
+  assert.equal(tourProgressAt(19), 1);
   assert.equal(tourProgressAt(tourDuration - .001), 1);
   assert.equal(tourProgressAt(tourDuration), tourProgressAt(0));
 });

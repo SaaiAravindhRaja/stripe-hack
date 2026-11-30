@@ -88,7 +88,7 @@ React 19, Three.js and Vite. The landing is an image-based WebGL scene. The stud
 <details>
 <summary><b>How the landing walk behaves</b></summary>
 
-- The tour has eight stops on a 72-second loop. Each move eases in, pauses on the detail, and loops back to the clearing without resetting the caption.
+- The tour has eight stops on a 20-second loop. Each move eases in, pauses on the detail, and loops back to the clearing without resetting the caption.
 - The fern and dewdrop moves push into the detail, then dissolve softly into the next view. The return dives through the forest reflected in the droplet.
 - Scrolling, touch and keyboard take over from autoplay at once. Autoplay picks up from the same point 1.2 seconds after you stop.
 - The Autoplay toggle sits beside Dusk and Music. It is remembered while you move between pages.
