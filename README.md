@@ -2,7 +2,7 @@
 
 A terrarium studio for local makers. Describe the terrarium you want, or pick each part yourself, and watch it build in 3D with a price that updates as you go. One order covers the whole piece.
 
-**[Open the live studio](https://public-apps-sayyidkhan.zocomputer.io/astranium/#studio)** · Built for Stripe Community Singapore's "Hack the halls" hackathon, December 2026
+**[Watch the 1-minute demo](https://youtu.be/CjeBVeGvmmM)** · **[Open the live studio](https://public-apps-sayyidkhan.zocomputer.io/astranium/#studio)** · Built for Stripe Community Singapore's "Hack the halls" hackathon, December 2026
 
 ![The Astranium studio: a glass bowl with button fern, slate and a footbridge, the kit options on the right, and the S$60 total](docs/studio.jpg)
 
