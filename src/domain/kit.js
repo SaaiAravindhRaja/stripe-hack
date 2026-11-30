@@ -17,6 +17,14 @@ export const landscapes = [
   { name: "Veined grove", kit: { vessel: "dome", plant: "fittonia", ground: "slate", miniature: "none" } },
 ];
 
+export function surpriseKit(current, random = Math.random) {
+  const combinations = Object.entries(options).reduce((kits, [field, values]) =>
+    kits.flatMap(kit => Object.keys(values).map(value => ({ ...kit, [field]: value }))), [{}]);
+  // Change the planting each time so repeated demos produce a visibly different world.
+  const choices = combinations.filter(kit => kit.plant !== current.plant);
+  return choices[Math.floor(random() * choices.length)];
+}
+
 const keywords = {
   vessel: { bowl: /\b(bowl|round|sphere)\b/i, dome: /\b(dome|cloche)\b/i },
   miniature: { none: /\b(no miniature|no figurine|without a miniature)\b/i, bridge: /\b(footbridge|bridge)\b/i, lantern: /\blantern\b/i },

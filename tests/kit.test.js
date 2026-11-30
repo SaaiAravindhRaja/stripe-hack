@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { configure, initialKit, offer } from "../src/domain/kit.js";
+import { configure, initialKit, offer, options, surpriseKit } from "../src/domain/kit.js";
 test("prompt edits only named unambiguous options", () => {
   const { kit } = configure("a moss dome with pale sand", initialKit);
   assert.deepEqual(kit, { plant: "moss", vessel: "dome", ground: "sand" });
@@ -34,4 +34,18 @@ test("landscape prompts keep the selected miniature in the matching demo kit", (
   assert.equal(configure("no miniature", kit).kit.miniature, "none");
   assert.equal(configure("fern crossing", kit).kit.miniature, "bridge");
   assert.equal(configure("bark", kit).kit.miniature, "lantern");
+});
+
+test("surprise configurations are complete, editable kits with a different planting", () => {
+  for (const plant of Object.keys(options.plant)) {
+    const current = Object.freeze({ ...initialKit, plant, miniature: "none" });
+    for (let index = 0; index < 36; index++) {
+      const kit = surpriseKit(current, () => index / 36);
+      assert.deepEqual(Object.keys(kit), Object.keys(options));
+      for (const [field, value] of Object.entries(kit)) assert.ok(options[field][value]);
+      assert.notEqual(kit.plant, current.plant);
+      assert.equal(offer(kit).url, null);
+      assert.deepEqual(configure("glass dome", kit).kit, { ...kit, vessel: "dome" });
+    }
+  }
 });

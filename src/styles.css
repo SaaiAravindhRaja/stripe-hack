@@ -613,12 +613,12 @@ dl div {
 }
 
 @media (min-width: 761px) and (min-height: 450px) {
-  #root:has(> .studio) {
+  .page-content:has(> .studio) {
     height: 100dvh;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
   }
-  #root:has(> .studio) > header {
+  .page-content:has(> .studio) > header {
     height: clamp(52px, 8vh, 80px);
   }
   .studio {
@@ -1124,4 +1124,17 @@ dl div {
 @media (max-width: 440px) {
   .forest-controls button { padding: 0 9px; gap: 5px; }
   .forest-header .brand { font-size: clamp(20px, 5.8vw, 25px); gap: 5px; }
+}
+
+.studio-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: clamp(12px, 2vh, 24px); }
+.studio-title h1 { margin: 0; }
+.studio-surprise { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 11px 18px; border: 1px solid #34573d; border-radius: 999px; background: #254330; color: #f7f8e9; font-size: 13px; transition: background .2s, border-color .2s; }
+.studio-surprise:hover { background: #385c40; border-color: #476e48; }
+.design-feedback:not(:empty) { color: #456146; line-height: 1.5; padding: 10px 12px; border-left: 2px solid #78956a; background: #edf1e7; border-radius: 0 8px 8px 0; }
+@media (max-width: 520px) {
+  .studio-title { flex-wrap: wrap; gap: 14px; padding-bottom: 20px; }
+  .studio-surprise { padding: 10px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-surprise { transition: none; }
 }

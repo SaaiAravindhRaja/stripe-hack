@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { configure, initialKit, landscapes, offer, options } from "./domain/kit.js";
+import { configure, initialKit, landscapes, offer, options, surpriseKit } from "./domain/kit.js";
 import { plants } from "./domain/model.js";
 import fernCrossing from "./assets/landscapes/fern-crossing.webp";
 import lanternGarden from "./assets/landscapes/lantern-garden.webp";
@@ -87,6 +87,13 @@ function Studio({ kit, setKit, onReady }) {
   const [checkout, setCheckout] = useState(false);
   const [method, setMethod] = useState("landscape");
   const listing = offer(kit);
+  function surprise() {
+    const next = surpriseKit(kit);
+    setKit(next);
+    setText("");
+    setFeedback("Ready to explore: " + Object.entries(next).map(([field, value]) =>
+      field === "miniature" && value === "none" ? "No miniature" : options[field][value][0]).join(" · ") + ".");
+  }
   function apply(event) {
     event.preventDefault();
     const { kit: next, applied } = configure(text, kit);
@@ -103,6 +110,13 @@ function Studio({ kit, setKit, onReady }) {
     <main className="studio">
       <div className="studio-title">
         <h1>Terrarium <i>studio.</i></h1>
+        <button type="button" className="studio-surprise" onClick={surprise} title="Create a complete terrarium configuration">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <path strokeLinecap="round" strokeWidth="3" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" />
+          </svg>
+          Surprise me
+        </button>
       </div>
       <div className="workspace">
         <Suspense
@@ -155,8 +169,8 @@ function Studio({ kit, setKit, onReady }) {
                   Apply
                 </button>
               </div>
-              <small role="status">{feedback}</small>
             </form>}
+            <small className="design-feedback" role="status">{feedback}</small>
             <h2 className="materials-title">Customise your kit</h2>
             {Object.entries(options).map(([field, values]) => (
               <details className="material-row" name="kit-materials" key={field}>
@@ -221,7 +235,7 @@ export default function App() {
   }, [studio, quiz]);
   return (
     <>
-      <div inert={Boolean(transition)} aria-busy={Boolean(transition)}>
+      <div className="page-content" inert={Boolean(transition)} aria-busy={Boolean(transition)}>
       <header className={!studio && !quiz ? "forest-header cinematic-header" : undefined}>
         <a className="brand" href="#home" aria-label="Astranium home">
           <img className="mark" src={glasshouse} width="40" height="40" alt="" />
