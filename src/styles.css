@@ -723,3 +723,87 @@ dl div {
 .landscape-list small { font-size: 11px; margin-top: 4px; }
 .landscape-list img { object-position: center 68%; }
 .plant-care { display: block; margin-top: 8px; }
+
+.design-method {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  background: #ebece3;
+  border-radius: 12px;
+}
+.design-method button {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  font-weight: 600;
+  font-size: 14px;
+}
+.design-method button[aria-pressed=true] { background: #254330; color: #fffdf5; }
+.settings .landscapes { margin: 0; }
+.landscape-list button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-height: clamp(100px, 17vh, 154px);
+  color: #fffdf4;
+  padding: 10px 0;
+  background: #324232;
+}
+.landscape-list img, .landscape-list button::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.landscape-list button::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg, #112419f5, #192d1dcc 27%, transparent 80%);
+}
+.landscape-list button[aria-pressed=true]::after {
+  content: "✓";
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  background: #f6f8e9;
+  color: #23442f;
+}
+.landscape-list small { color: #f2f4e9; line-height: 1.25; }
+.settings .design-composer { margin: 0; }
+.settings .design-composer .prompt { flex-direction: column; gap: 5px; }
+.prompt textarea { resize: vertical; min-height: 54px; }
+.prompt button { align-self: end; }
+.materials-title { margin: 22px 0 9px; font: 24px/1.15 Georgia, serif; letter-spacing: -.04em; }
+.material-row { border-top: 1px solid #d4d9cd; }
+.material-row summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 49px;
+  padding: 6px 4px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+}
+.material-row summary::-webkit-details-marker { display: none; }
+.material-row summary:hover { background: #eff1e8; }
+.material-row summary:focus-visible { outline: 2px solid #57724c; outline-offset: -2px; }
+.current-material { margin-left: auto; color: #506351; font-size: 13px; }
+.disclosure-arrow { width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: -4px 6px 0 2px; }
+.material-row[open] .disclosure-arrow { transform: rotate(225deg); margin-top: 4px; }
+.material-row .choices { padding: 0 4px 12px; }
+.material-row .plant-care { margin: -4px 4px 12px; }
+.swatch.none { background: linear-gradient(135deg, transparent 47%, #9aa697 48% 52%, transparent 53%); }
+.swatch.bridge { background: url("./assets/materials/wood.webp") center / cover; }
+.swatch.lantern { background: url("./assets/materials/rock.webp") center / cover; }

@@ -58,7 +58,7 @@ export function mossTuft() {
 }
 
 export function populateBed(random, scatter, stone, tuft, ground) {
-  const greens = ["#7e9a43","#607932","#879c42","#659148"];
+  const greens = ["#526f37","#67803b","#83a24b","#a5af53"];
   const groundColours = { sand: ["#d6c39b","#bcab87"], bark: ["#583d28","#705136"], slate: ["#4e5551","#676a61"] };
   for (let i = 0; i < 11500; i++) {
     const angle = random()*Math.PI*2, radius = 0.96*Math.sqrt(random());
@@ -69,8 +69,10 @@ export function populateBed(random, scatter, stone, tuft, ground) {
       const size = (0.3 + random()) * (ground === "sand" ? 0.010 : 0.032);
       scatter(stone,groundColours[ground][i%2],x,y+size*.11,z,size,size*.35,size*.7,.1,spin,.2);
     } else {
-      const size = .013 + random()*.028;
-      scatter(tuft,greens[i%4],x,y-.002,z,size,size*(.8+random()),size,0,spin,0);
+      const patch = .50 + .25*Math.sin(9*x+2*Math.sin(8*z)) + .25*Math.cos(11*z-4*x);
+      const tint = Math.min(3,Math.floor(3.15*patch + .8*random()));
+      const size = .011 + .018*random() + .020*patch;
+      scatter(tuft,greens[tint],x,y-.002,z,size,size*(.76+random()),size,.16*patch,spin,.08);
     }
   }
 }

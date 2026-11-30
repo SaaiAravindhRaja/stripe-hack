@@ -82,13 +82,13 @@ function Studio({ kit, setKit }) {
   const [text, setText] = useState("");
   const [feedback, setFeedback] = useState("");
   const [checkout, setCheckout] = useState(false);
+  const [method, setMethod] = useState("landscape");
   const listing = offer(kit);
   function apply(event) {
     event.preventDefault();
     const { kit: next, applied } = configure(text, kit);
     if (applied.length) {
       setKit(next);
-      event.currentTarget.querySelector("textarea").blur();
     }
     setFeedback(
       applied.length
@@ -109,7 +109,11 @@ function Studio({ kit, setKit }) {
         </Suspense>
         <div className="settings">
           <div className="kit-options">
-            <fieldset className="landscapes">
+            <div className="design-method" role="group" aria-label="Design method">
+              <button type="button" aria-pressed={method === "landscape"} onClick={() => setMethod("landscape")}>Landscapes</button>
+              <button type="button" aria-pressed={method === "prompt"} onClick={() => setMethod("prompt")}>Write a prompt</button>
+            </div>
+            {method === "landscape" ? <fieldset className="landscapes">
               <legend>Start with a landscape</legend>
               <div className="landscape-list">
                 {landscapes.map(({ name, kit: design }) => (
@@ -122,8 +126,8 @@ function Studio({ kit, setKit }) {
                   </button>
                 ))}
               </div>
-            </fieldset>
-            <form onSubmit={apply}>
+            </fieldset> :
+            <form className="design-composer" onSubmit={apply}>
               <label htmlFor="design">Describe your terrarium</label>
               <div className="prompt">
                 <textarea
@@ -149,11 +153,17 @@ function Studio({ kit, setKit }) {
                 </button>
               </div>
               <small role="status">{feedback}</small>
-            </form>
+            </form>}
+            <h2 className="materials-title">Customise your kit</h2>
             {Object.entries(options).map(([field, values]) => (
-              <fieldset key={field}>
-                <legend>{labels[field]}</legend>
-                <div className="choices">
+              <details className="material-row" name="kit-materials" key={field}>
+                <summary>
+                  <span className={"swatch " + kit[field]} aria-hidden="true" />
+                  <strong>{labels[field]}</strong>
+                  <span className="current-material">{options[field][kit[field]][0]}</span>
+                  <span className="disclosure-arrow" aria-hidden="true" />
+                </summary>
+                <div className="choices" role="group" aria-label={labels[field]}>
                   {Object.entries(values).map(([id, [name]]) => (
                     <button
                       key={id}
@@ -168,7 +178,7 @@ function Studio({ kit, setKit }) {
                   ))}
                 </div>
                 {field === "plant" && <small className="plant-care">{plants.find(plant => plant.id === kit.plant)?.note}</small>}
-              </fieldset>
+              </details>
             ))}
           </div>
           <div className="purchase">

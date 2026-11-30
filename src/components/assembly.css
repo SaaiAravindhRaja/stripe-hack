@@ -1,45 +1,56 @@
-.view-options {
+.preview-actions, .stage > .light-switch {
   position: absolute;
-  top: 12px;
   right: 12px;
   z-index: 3;
-  max-height: calc(100% - 24px);
-  display: flex;
-  flex-direction: column;
-  align-items: end;
 }
-.view-options summary {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: fit-content;
-  margin-left: auto;
-  padding: 10px 13px;
+.stage { container-type: inline-size; }
+.stage > .light-switch { bottom: 12px; }
+.preview-actions { top: 12px; display: flex; gap: 6px; align-items: end; }
+.preview-actions button {
+  padding: 9px 13px;
+  min-height: 38px;
+  border: 1px solid #fff9;
   border-radius: 24px;
-  background: #faf9f4f2;
+  background: #faf9f4f5;
   color: #243c31;
   box-shadow: 0 2px 10px #17291e24;
   font-size: 13px;
   cursor: pointer;
-  list-style: none;
 }
-.view-options summary::-webkit-details-marker { display: none; }
-.view-options summary:focus-visible { outline: 3px solid #8caf71; outline-offset: 2px; }
-.view-panel {
-  margin-top: 6px;
-  background: #20372ff5;
-  color: #fffdf2;
-  padding: 8px 14px 12px;
-  border-radius: 12px;
-  font-size: 13px;
-  box-shadow: 0 4px 16px #14291f33;
-  max-height: 165px;
-  overflow: auto;
+.preview-actions button[aria-pressed=true] { background: #214331; color: white; }
+.preview-actions button:focus-visible { outline: 3px solid #bedf9c; outline-offset: 2px; }
+@container (max-width: 510px) {
+  .preview-actions { flex-direction: column; }
+  .preview-actions button { min-height: 40px; padding: 7px 10px; }
 }
-.view-panel label { display: flex; align-items: center; gap: 8px; min-height: 35px; cursor: pointer; }
-.view-panel input { accent-color: #a8c993; }
-.view-panel small { display: block; color: #e0e8d8; font-size: 11px; margin: 2px 0 6px; }
-.view-panel .light-switch { margin-top: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .diagram-frond { animation: frond-sway 4s ease-in-out infinite alternate; }
+  .diagram-dew { animation: dew-slide 15s ease-in-out infinite; }
+  .diagram-dew:nth-child(3n) { animation-delay: -9s; }
+  .diagram-dew:nth-child(3n+1) { animation-delay: -4s; }
+  .diagram-snail { animation: snail-glide 34s ease-in-out infinite; }
+  .diagram-ladybird { animation: ladybird-crawl 14s ease-in-out infinite; }
+}
+@keyframes frond-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes dew-slide {
+  0%, 100% { opacity: 0; }
+  45% { opacity: .65; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(10px); }
+}
+@keyframes snail-glide {
+  0%, 100% { transform: translate(0,0) scaleX(1); }
+  46% { transform: translate(23px,2px) scaleX(1); }
+  50% { transform: translate(23px,2px) scaleX(-1); }
+  96% { transform: translate(0,0) scaleX(-1); }
+}
+@keyframes ladybird-crawl {
+  0%, 100% { transform: translate(0,0) scaleX(1); }
+  20%, 28% { transform: translate(11px,-2px) scaleX(1); }
+  44% { transform: translate(21px,-5px) scaleX(1); }
+  51%, 57% { transform: translate(21px,-5px) scaleX(-1); }
+  73%, 81% { transform: translate(8px,-2px) scaleX(-1); }
+  94% { transform: translate(0,0) scaleX(-1); }
+}
 .diagram-glass-left, .diagram-glass-right, .diagram-model, .diagram-soil, .diagram-plants, .diagram-decor, .diagram-wildlife {
   transition: transform .8s ease-in-out;
 }

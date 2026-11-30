@@ -5,6 +5,7 @@ function Foliage({ kind }) {
   if (kind === 'moss') return null;
   return [[215, 267, .85, -22], [300, 275, 1.15, 8], [350, 280, .7, 28]].map(([x, y, scale, angle]) => (
     <g key={x} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
+      <g className="diagram-frond">
       <path d="M0 6Q-4 -55 0 -110" stroke="#426d3b" strokeWidth="3" fill="none" />
       {Array.from({ length: 5 }, (_, i) => {
         const leafY = -22 - i * 16;
@@ -16,6 +17,7 @@ function Foliage({ kind }) {
           </g>
         ));
       })}
+      </g>
     </g>
   ));
 }
@@ -58,6 +60,12 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
     {["left", "right"].map(side => <g key={side} className={`diagram-glass-${side}`}>
       <g clipPath={`url(#${id}-${side})`}>
         <use href={`#${id}-shell`} />
+        <g clipPath={`url(#${id}-clip)`}>
+          {Array.from({ length: 32 }, (_, i) => {
+            const x = 159 + (i * 79) % 242, y = 123 + (i * 43) % 127;
+            return <ellipse key={i} className="diagram-dew" cx={x} cy={y} rx={1 + i % 3 * .4} ry={2 + i % 3 * .6} fill="#ebfff5" opacity=".6" />;
+          })}
+        </g>
         <path className="diagram-cut" d={scene.vessel === "dome" ? "M280 49V309" : "M280 86V314"} stroke="#e0f2e7" strokeWidth="3" />
       </g>
     </g>)}
@@ -92,8 +100,8 @@ export default function TerrariumPreview({ scene, exploded = false, wildlife = f
     </g>
 
     {wildlife && <g className="diagram-wildlife">
-      <g transform="translate(310 265)"><ellipse rx="13" ry="4" fill="#c0aa78"/><circle cy="-6" r="8" fill="#9f693e"/><path d="M-4 -5q2 -8 6 -3t-4 4M9 -1l3 -6" stroke="#543921" fill="none"/></g>
-      <g transform="translate(246 266)"><circle cx="6" r="3" fill="#231e1a"/><ellipse rx="6" ry="4" fill="#c34932"/><path d="M-5 0h10m-7 -2h1m2 4h1" stroke="#38211a"/></g>
+      <g transform="translate(195 278)"><g className="diagram-snail"><ellipse rx="13" ry="4" fill="#c0aa78"/><circle cy="-6" r="8" fill="#9f693e"/><path d="M-4 -5q2 -8 6 -3t-4 4M9 -1l3 -6" stroke="#543921" fill="none"/></g></g>
+      <g transform="translate(363 268)"><g className="diagram-ladybird"><circle cx="6" r="3" fill="#231e1a"/><ellipse rx="6" ry="4" fill="#c34932"/><path d="M-5 0h10m-7 -2h1m2 4h1" stroke="#38211a"/></g></g>
     </g>}
     <ellipse cx="280" cy="310" rx="128" ry="10" fill="#73563d" />
     </g>
