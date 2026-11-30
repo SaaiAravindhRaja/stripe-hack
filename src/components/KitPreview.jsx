@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { bedHeight, buildBed, mossTuft, populateBed } from "./forestFloor.js";
+import gardenUrl from "../assets/materials/garden.webp";
+import greenhouseUrl from "../assets/materials/greenhouse.webp";
+const surfaceImages = import.meta.glob("../assets/materials/*.webp", { eager: true, import: "default" });
 import TerrariumPreview from "./TerrariumPreview.jsx";
 import { options } from "../domain/kit.js";
 
-function buildLandscape(kit) {
+function buildLandscape(kit, textures) {
   const group = new T.Group();
   const geometries = new Set();
   const materials = new Map();
@@ -24,12 +27,21 @@ function buildLandscape(kit) {
     group.add(mesh);
     return mesh;
   }
+  function textured(key, tint, bumpScale) {
+    const map = textures[key];
+    const surface = new T.MeshStandardMaterial({ color: tint, map, bumpMap: map, bumpScale, roughness: 0.92 });
+    materials.set(key, surface);
+    return surface;
+  }
+  const soil = textured("earth", "#a38974", 0.028);
+  const plate = textured("slate", "#acaca4", 0.014);
+  const rockFace = textured("rock", "#b6b6a2", 0.038);
   for (const [radius, height, y, colour] of [
     [1.21, 0.12, -0.085, "#494a43"],
     [1.18, 0.018, -0.153, "#aa8e5b"],
     [1.13, 0.05, -0.187, "#33352f"],
   ]) {
-    add(new T.CylinderGeometry(radius, radius, height, 96), material(colour), 0, y, 0);
+    add(new T.CylinderGeometry(radius, radius, height, 96), height === 0.12 ? plate : material(colour), 0, y, 0);
   }
   const dome = kit.vessel === "dome";
   const profile = dome
@@ -55,27 +67,19 @@ function buildLandscape(kit) {
         [0.78, 1.78],
       ];
   const glass = new T.MeshPhysicalMaterial({
-    color: 0xe4f3ea,
-    transparent: true,
-    opacity: 0.12,
-    metalness: 0.18,
-    roughness: 0.05,
-    clearcoat: 1,
-    side: T.DoubleSide,
-    depthWrite: false,
+    color: 0xf4fffa,
+    metalness: 0,
+    roughness: 0.045,
+    transmission: 1,
+    ior: 1.49,
+    thickness: 0.035,
+    envMapIntensity: 1.65,
+    side: T.FrontSide,
   });
-  glass.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <opaque_fragment>",
-      `float edge = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
-       diffuseColor.a *= 0.22 + 1.8 * pow(edge, 2.0);
-       #include <opaque_fragment>`,
-    );
-  };
   materials.set("glass", glass);
   add(
     new T.LatheGeometry(
-      profile.map(([x, y]) => new T.Vector2(x, y)),
+      new T.SplineCurve(profile.map(([x, y]) => new T.Vector2(x, dome ? y * 0.89 : y))).getPoints(72),
       80,
     ),
     glass,
@@ -85,19 +89,20 @@ function buildLandscape(kit) {
   ).renderOrder = 2;
   const rim = add(
     new T.TorusGeometry(dome ? 0.12 : 0.78, 0.015, 12, 80),
-    material("#acc3b9"),
+    glass,
     0,
-    dome ? 2.19 : 1.78,
+    dome ? 2.19 * 0.89 : 1.78,
     0,
   );
   rim.rotation.x = Math.PI / 2;
+  if (dome) add(new T.SphereGeometry(0.088, 24, 16), glass, 0, 2.22 * 0.89, 0);
   const radius = dome ? 1 : 0.98;
-  for (const [bottom, top, y, h, colour] of [
-    [dome ? 0.97 : 0.69, dome ? 1 : 0.82, 0.08, 0.14, "#65584a"],
-    [dome ? 1 : 0.82, radius, 0.23, 0.17, "#433629"],
-    [radius, radius, 0.34, 0.06, "#46502b"],
+  for (const [bottom, top, y, h] of [
+    [dome ? 0.97 : 0.69, dome ? 1 : 0.82, 0.08, 0.14],
+    [dome ? 1 : 0.82, radius, 0.23, 0.17],
+    [radius, radius, 0.34, 0.06],
   ]) {
-    add(new T.CylinderGeometry(top, bottom, h, 80), material(colour), 0, y, 0);
+    add(new T.CylinderGeometry(top, bottom, h, 80), soil, 0, y, 0);
   }
   let seed = 324;
   const random = () =>
@@ -130,38 +135,32 @@ function buildLandscape(kit) {
     dummy.updateMatrix();
     batches.get(key).matrices.push(dummy.matrix.clone());
   }
-  const moundHeight = (x, z) => {
-    const hills = [[-0.47, 0.10, 0.32], [0.26, -0.43, 0.26], [0.55, 0.22, 0.16]];
-    return hills.reduce((height, [cx, cz, peak]) =>
-      height + peak * Math.exp(-((x-cx)**2 + (z-cz)**2) / 0.072), 0);
-  };
-  for (let i = 0; i < 1900; i++) {
-    const angle = random() * Math.PI * 2,
-      r = Math.sqrt(random()) * 0.91;
-    const x = Math.cos(angle) * r,
-      z = Math.sin(angle) * r;
-    const clearing = z > 0.06 && Math.abs(x - 0.22) < 0.26;
-    const c = clearing
-      ? {
-          slate: ["#666e68", "#484f51"],
-          sand: ["#c9b083", "#ded0ac"],
-          bark: ["#805637", "#624630"],
-        }[kit.ground]
-      : ["#698343", "#56733b", "#82994c", "#475e2e"];
-    const size = (clearing ? 0.042 : 0.061) * (0.5 + random());
-    scatter(
-      stone,
-      c[i % c.length],
-      x,
-      0.37 + moundHeight(x, z) + (clearing ? 0 : 0.025 * (1 - r)),
-      z,
-      size,
-      size * (clearing ? 0.48 : 0.8),
-      size,
-      random(),
-      random(),
-      random(),
-    );
+  const bed = buildBed(radius, textured("moss", "#99b565", 0.019), textured(kit.ground, kit.ground === "sand" ? "#ffedcd" : "#b7ac9d", 0.022));
+  group.add(bed);
+  geometries.add(bed.geometry);
+  const tuft = mossTuft();
+  populateBed(random, scatter, stone, tuft, kit.ground);
+  const flecks = ["#92704f","#715639","#8a8571","#4b3828","#43372b"];
+  for (let i = 0; i < 1700; i++) {
+    const theta = random() * Math.PI * 2, y = .025 + random() * .315;
+    const r = dome ? .97 + .03*Math.min(1,y/.15)
+      : y < .15 ? .69 + .13 * (y-.01)/.14 : .82 + .16 * Math.min(1,(y-.145)/.17);
+    const size = (.006 + random()**2 * .027) * (y < .14 ? 1.3 : .8);
+    scatter(stone, flecks[i%5], r*Math.cos(theta), y, r*Math.sin(theta),
+      size,size*(.4+random()*.45),size,random(),theta,random());
+  }
+  for (const [x,z,scale,tilt] of [[-.39,-.27,.33,-.24],[-.10,-.38,.23,.40],[.43,.03,.15,-.15]]) {
+    const shape = new T.IcosahedronGeometry(1,2);
+    const points = shape.getAttribute("position");
+    for (let i=0; i<points.count; i++) {
+      const px=points.getX(i), py=points.getY(i), pz=points.getZ(i);
+      const crease=1+.13*Math.sin(4*px+3*pz)*Math.cos(7*py+2*px);
+      points.setXYZ(i, px*crease+.26*py, py*crease, pz*crease);
+    }
+    shape.computeVertexNormals();
+    const rock = add(shape, rockFace, x, bedHeight(x,z)+scale*.22,z);
+    rock.scale.set(scale,scale*.94,scale*.66);
+    rock.rotation.set(.24, x*6, tilt);
   }
   if (kit.plant !== "moss") {
     const fern = kit.plant === "fern";
@@ -176,12 +175,12 @@ function buildLandscape(kit) {
         const path = (t) =>
           new T.Vector3(
             ox + Math.sin(a) * 0.55 * h * t * t,
-            0.42 + moundHeight(ox, oz) + h * (t - 0.26 * t * t),
+            0.015 + bedHeight(ox, oz) + h * (t - 0.26 * t * t),
             oz + Math.cos(a) * 0.55 * h * t * t,
           );
         const curve = new T.QuadraticBezierCurve3(
           path(0),
-          new T.Vector3(ox, 0.42 + moundHeight(ox, oz) + h * 0.52, oz),
+          new T.Vector3(ox, 0.015 + bedHeight(ox, oz) + h * 0.52, oz),
           path(1),
         );
         add(
@@ -224,12 +223,18 @@ function buildLandscape(kit) {
   }
   for (const { geo, colour, matrices } of batches.values()) {
     const surface = material(colour);
-    if (geo === leaf) surface.side = T.DoubleSide;
+    if (geo === leaf || geo === tuft) surface.side = T.DoubleSide;
+    if (geo === tuft) surface.vertexColors = true;
     const mesh = new T.InstancedMesh(geo, surface, matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     group.add(mesh);
     geometries.add(geo);
   }
+  group.traverse((mesh) => {
+    if (!mesh.isMesh || mesh.material === glass) return;
+    mesh.receiveShadow = true;
+    mesh.castShadow = !mesh.isInstancedMesh || mesh.geometry === leaf;
+  });
   return {
     group,
     dispose() {
@@ -260,16 +265,45 @@ export default function KitPreview({ kit }) {
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(32, 1, 0.1, 30);
     camera.position.set(2.9, 2.23, 3.7);
-    const pmrem = new T.PMREMGenerator(renderer),
-      room = new RoomEnvironment(),
-      env = pmrem.fromScene(room);
-    scene.environment = env.texture;
-    scene.environmentIntensity = 0.38;
-    room.dispose();
-    pmrem.dispose();
-    scene.add(new T.HemisphereLight(0xfff6e2, 0x7e896c, 1.0));
+    let active = true;
+    const loader = new T.TextureLoader();
+    const textures = {};
+    const loaded = () => { if (active) draw(); };
+    for (const [path,url] of Object.entries(surfaceImages)) {
+      const key = path.split("/").pop().split(".")[0];
+      if (key === "greenhouse" || key === "garden") continue;
+      const texture = loader.load(url, loaded);
+      texture.colorSpace = T.SRGBColorSpace;
+      texture.wrapS = texture.wrapT = T.RepeatWrapping;
+      texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+      textures[key] = texture;
+    }
+    const env = loader.load(greenhouseUrl, loaded);
+    env.mapping = T.EquirectangularReflectionMapping;
+    env.colorSpace = T.SRGBColorSpace;
+    scene.environment = env;
+    const garden = loader.load(gardenUrl, loaded);
+    garden.mapping = T.EquirectangularReflectionMapping;
+    garden.colorSpace = T.SRGBColorSpace;
+    scene.background = garden;
+    scene.backgroundBlurriness = 0.09;
+    scene.environmentRotation.y = scene.backgroundRotation.y = 1.9;
+    const table = new T.Mesh(new T.BoxGeometry(6.4,.16,4.8),
+      new T.MeshStandardMaterial({color: "#d3c5a9", map: textures.wood, roughness: .95}));
+    table.position.y = -.295;
+    table.receiveShadow = true;
+    scene.add(table);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFShadowMap;
+    renderer.transmissionResolutionScale = .72;
+    scene.add(new T.HemisphereLight(0xfff6e2, 0x506046, 0.62));
     const sun = new T.DirectionalLight(0xfff5de, 1.55);
     sun.position.set(-3, 5, 3);
+    sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.2, far: 14 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.mapSize.set(1024,1024);
+    sun.shadow.normalBias = 0.009;
     scene.add(sun);
     const rimLight = new T.DirectionalLight(0xd1edff, 2.4);
     rimLight.position.set(2, 3, -3);
@@ -291,17 +325,23 @@ export default function KitPreview({ kit }) {
         h = el.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(16.7)) / Math.min(1, camera.aspect)));
+      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(18.4)) / Math.min(1, camera.aspect)));
       camera.updateProjectionMatrix();
       draw();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(el);
-    runtime.current = { scene, draw, controls, camera, sun, rimLight };
+    runtime.current = { scene, draw, controls, camera, sun, rimLight, textures };
     return () => {
+      active = false;
       runtime.current = null;
+      table.material.dispose();
+      table.geometry.dispose();
+      sun.shadow.dispose();
+      Object.values(textures).forEach(texture => texture.dispose());
       observer.disconnect();
       controls.dispose();
+      garden.dispose();
       env.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
@@ -311,7 +351,7 @@ export default function KitPreview({ kit }) {
   useEffect(() => {
     if (!runtime.current) return;
     const { scene, draw } = runtime.current,
-      land = buildLandscape(kit);
+      land = buildLandscape(kit, runtime.current.textures);
     scene.add(land.group);
     draw();
     return () => {
@@ -321,7 +361,9 @@ export default function KitPreview({ kit }) {
   }, [kit]);
   useEffect(() => {
     if (!runtime.current) return;
-    const { sun, rimLight, draw } = runtime.current;
+    const { sun, rimLight, draw, scene } = runtime.current;
+    scene.backgroundIntensity = dusk ? 0.44 : 1.10;
+    scene.environmentIntensity = dusk ? 0.60 : 1.1;
     sun.color.set(dusk ? 0xc7dbff : 0xffedc8);
     sun.intensity = dusk ? 0.8 : 2.1;
     rimLight.color.set(dusk ? 0xb4caff : 0xffe4ae);
