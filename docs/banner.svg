@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-labelledby="title desc">
+  <title id="title">Astranium</title>
+  <desc id="desc">Three local makers and their parts: a glassblower's bowl, a nursery's button fern and a miniaturist's footbridge. One terrarium, three local makers. Designed once, bought once.</desc>
+  <defs>
+    <g id="frond">
+      <path d="M0 0V-62" stroke="#7fb257" stroke-width="3" fill="none"/>
+      <g fill="#8cc063">
+        <ellipse cx="-8" cy="-12" rx="9" ry="3.5" transform="rotate(25 -8 -12)"/>
+        <ellipse cx="8" cy="-12" rx="9" ry="3.5" transform="rotate(-25 8 -12)"/>
+        <ellipse cx="-8" cy="-24" rx="8.5" ry="3.3" transform="rotate(25 -8 -24)"/>
+        <ellipse cx="8" cy="-24" rx="8.5" ry="3.3" transform="rotate(-25 8 -24)"/>
+        <ellipse cx="-7" cy="-36" rx="7.5" ry="3" transform="rotate(25 -7 -36)"/>
+        <ellipse cx="7" cy="-36" rx="7.5" ry="3" transform="rotate(-25 7 -36)"/>
+        <ellipse cx="-6" cy="-47" rx="6" ry="2.6" transform="rotate(25 -6 -47)"/>
+        <ellipse cx="6" cy="-47" rx="6" ry="2.6" transform="rotate(-25 6 -47)"/>
+        <ellipse cx="0" cy="-60" rx="2.8" ry="6"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="960" height="240" fill="#0f1a14"/>
+  <g font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif">
+    <text x="40" y="93" fill="#eef2e9" font-family="Georgia, 'Times New Roman', serif" font-size="46">Astranium</text>
+    <text x="42" y="128" fill="#eef2e9" font-size="19">One terrarium, three local makers.</text>
+    <text x="42" y="155" fill="#eef2e9" font-size="19">Designed once, bought once.</text>
+    <path d="M42 181h52" stroke="#9cc46b" stroke-width="4"/>
+
+    <!-- Glassblower: glass bowl with moss -->
+    <ellipse cx="495" cy="172" rx="44" ry="6" fill="#16271d"/>
+    <ellipse cx="495" cy="149" rx="38" ry="13" fill="#5f8f3e"/>
+    <circle cx="512" cy="145" r="5" fill="#8a8f86"/>
+    <circle cx="482" cy="149" r="4" fill="#9a9e95"/>
+    <circle cx="495" cy="122" r="46" fill="#cfe3dc" fill-opacity="0.12" stroke="#cfe3dc" stroke-width="3"/>
+    <rect x="440" y="60" width="110" height="22" fill="#0f1a14"/>
+    <ellipse cx="495" cy="82" rx="23" ry="5" fill="none" stroke="#cfe3dc" stroke-width="3"/>
+    <path d="M462 104a38 38 0 0 1 8-12" stroke="#ffffff" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <text x="495" y="201" text-anchor="middle" fill="#eef2e9" font-size="20" font-weight="600">Glassblower</text>
+
+    <!-- Nursery: button fern in a pot -->
+    <ellipse cx="670" cy="172" rx="34" ry="6" fill="#16271d"/>
+    <use href="#frond" transform="translate(670 136) rotate(-38) scale(0.82)"/>
+    <use href="#frond" transform="translate(670 136) rotate(38) scale(0.82)"/>
+    <use href="#frond" transform="translate(670 136) rotate(-14)"/>
+    <use href="#frond" transform="translate(670 136) rotate(14) scale(0.95)"/>
+    <path d="M650 142h40l-5 28h-30z" fill="#b8734a"/>
+    <rect x="645" y="134" width="50" height="10" rx="2" fill="#cf8a5c"/>
+    <text x="670" y="201" text-anchor="middle" fill="#eef2e9" font-size="20" font-weight="600">Nursery</text>
+
+    <!-- Miniaturist: wooden footbridge over stones -->
+    <ellipse cx="845" cy="172" rx="46" ry="6" fill="#16271d"/>
+    <ellipse cx="845" cy="160" rx="40" ry="8" fill="#3f6f86"/>
+    <circle cx="815" cy="162" r="5" fill="#8a8f86"/>
+    <circle cx="872" cy="160" r="4.5" fill="#9a9e95"/>
+    <g stroke="#9a6a42" stroke-linecap="round" fill="none">
+      <path d="M807 116V148 M826 107V140 M845 104V137 M864 107V140 M883 116V148" stroke-width="4"/>
+      <path d="M802 120Q845 88 888 120" stroke-width="5"/>
+      <path d="M800 152Q845 122 890 152" stroke="#b07a4c" stroke-width="8"/>
+    </g>
+    <text x="845" y="201" text-anchor="middle" fill="#eef2e9" font-size="20" font-weight="600">Miniaturist</text>
+  </g>
+</svg>

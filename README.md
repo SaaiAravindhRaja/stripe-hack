@@ -1,8 +1,27 @@
-# Astranium
+<h1 align="center">Astranium</h1>
 
-A terrarium studio for local makers. Describe the terrarium you want, or pick each part yourself, and watch it build in 3D with a price that updates as you go. One order covers the whole piece.
+<p align="center"><img src="docs/banner.svg" alt="Astranium: a glassblower's bowl, a nursery's fern and a miniaturist's footbridge. One terrarium, three local makers." width="100%"></p>
 
-**[Watch the 1-minute demo](https://youtu.be/CjeBVeGvmmM)** · **[Open the live studio](https://public-apps-sayyidkhan.zocomputer.io/astranium/#studio)** · Built for Stripe Community Singapore's "Hack the halls" hackathon, December 2026
+<p align="center">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&amp;logo=react&amp;logoColor=white">
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r187-1E3A2B?style=for-the-badge&amp;logo=threedotjs&amp;logoColor=white">
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&amp;logo=vite&amp;logoColor=white">
+  <img alt="Checkout with Stripe" src="https://img.shields.io/badge/Checkout-Stripe-635BFF?style=for-the-badge&amp;logo=stripe&amp;logoColor=white">
+</p>
+
+<p align="center">
+  <b>A terrarium studio where local makers sell as one.</b><br>
+  Stripe Community Singapore, Hack the Halls hackathon, December 2026<br>
+  <a href="https://youtu.be/CjeBVeGvmmM">Demo video</a> &middot;
+  <a href="https://public-apps-sayyidkhan.zocomputer.io/astranium/#studio">Live studio</a> &middot;
+  <a href="#payments">Payments</a> &middot;
+  <a href="#run-it">Run it</a> &middot;
+  <a href="docs/PRD.md">Product brief</a>
+</p>
+
+---
+
+Astranium is a terrarium studio for local makers. Describe the terrarium you want, or pick each part yourself, and watch it build in 3D with a price that updates as you go. One order covers the whole piece.
 
 ![The Astranium studio: a glass bowl with button fern, slate and a footbridge, the kit options on the right, and the S$60 total](docs/studio.jpg)
 
