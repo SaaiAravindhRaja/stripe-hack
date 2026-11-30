@@ -228,9 +228,9 @@ legend {
   border: 0;
   border-radius: 3px;
   background: #e6ebdf;
-  font-size: 18px;
-  height: 32px;
-  width: 36px;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 0 14px;
 }
 .prompt button:disabled {
   opacity: 0.45;

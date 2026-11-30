@@ -1,6 +1,6 @@
 # Astranium
 
-A minimal terrarium storefront. The landing page opens a separate studio at `#studio`. Describe a vessel, plant and ground cover or choose them directly. Both controls update the same kit, rotatable Three.js model and order summary. The studio recognises local keywords and aliases. The original discovery brief is in docs/PRD.md.
+A minimal terrarium storefront. The landing page opens a separate studio at `#studio`. Describe a vessel, plant and ground cover or choose them directly. Both controls update the same kit, rotatable Three.js model and order summary. The studio recognises local keywords, aliases and style requests such as “make it pretty”, “minimal” and “woodland”. Explicit part names take priority over style suggestions. The original discovery brief is in docs/PRD.md.
 
 ## Run
 

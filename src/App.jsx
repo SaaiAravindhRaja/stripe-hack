@@ -79,11 +79,14 @@ function Studio({ kit, setKit }) {
   function apply(event) {
     event.preventDefault();
     const { kit: next, applied } = configure(text, kit);
-    if (applied.length) setKit(next);
+    if (applied.length) {
+      setKit(next);
+      event.currentTarget.querySelector("textarea").blur();
+    }
     setFeedback(
       applied.length
         ? "Applied " + applied.join(", ").toLowerCase() + "."
-        : "Try one option per group, such as “a moss dome with pale sand”.",
+        : "Try a style like “calm” or “woodland”, or name a part like “glass dome”.",
     );
   }
   return (
@@ -105,8 +108,15 @@ function Studio({ kit, setKit }) {
               <textarea
                 id="design"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="A glass dome with cushion moss and slate…"
+                onChange={(e) => { setText(e.target.value); setFeedback(""); }}
+                enterKeyHint="go"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    if (text.trim()) e.currentTarget.form.requestSubmit();
+                  }
+                }}
+                placeholder="Make it pretty, with a glass bowl…"
                 rows="2"
               />
               <button
@@ -114,12 +124,12 @@ function Studio({ kit, setKit }) {
                 title="Apply description"
                 disabled={!text.trim()}
               >
-                →
+                Apply
               </button>
             </div>
             <small role="status">
               {feedback ||
-                "Use the vessel, plant and ground cover names below."}
+                "Describe a style like “pretty” or “woodland”, or name the parts you want."}
             </small>
           </form>
           {Object.entries(options).map(([field, values]) => (

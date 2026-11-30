@@ -23,14 +23,23 @@ const keywords = {
     bark: /\b(bark|wood)\b/i,
   },
 };
+const styles = [
+  { words: /\b(minimal(?:ist)?|simple|zen|calm|peaceful)\b/i, kit: { vessel: "bowl", plant: "moss", ground: "sand" } },
+  { words: /\b(woodland|forest|lush|wild|rustic|jungle)\b/i, kit: { vessel: "dome", plant: "fern", ground: "bark" } },
+  { words: /\b(pretty|prettier|beautiful|elegant|lovely|cute|surprise me)\b/i, kit: { vessel: "dome", plant: "fittonia", ground: "sand" } },
+];
+
 export function configure(text, current) {
+  const style = styles.find(({ words }) => words.test(text));
   const kit = { ...current };
   const applied = [];
   for (const [field, rules] of Object.entries(keywords)) {
     const matches = Object.keys(rules).filter((key) => rules[key].test(text));
-    if (matches.length === 1) {
-      kit[field] = matches[0];
-      applied.push(options[field][matches[0]][0]);
+    const choice = matches.length === 1 ? matches[0] : undefined;
+    const selected = matches.length ? choice : style?.kit[field];
+    if (selected) {
+      kit[field] = selected;
+      applied.push(options[field][selected][0]);
     }
   }
   return { kit, applied };
