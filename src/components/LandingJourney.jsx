@@ -55,19 +55,6 @@ function placeCamera(image, camera, w, h) {
   };
 }
 
-const chapters = [
-  { name: "The clearing", at: 0 },
-  { name: "Moss & stone", at: .27 },
-  { name: "Fern canopy", at: .68 },
-  { name: "The dewdrop", at: .81 },
-];
-
-function seekChapter(at) {
-  const element = document.querySelector(".landing-journey");
-  const top = window.scrollY + element.getBoundingClientRect().top;
-  window.scrollTo({ top: top + at * (element.offsetHeight - element.firstElementChild.clientHeight), behavior: "instant" });
-}
-
 function ForestDepth() {
   return <div className="forest-depth" aria-hidden="true">
     <div className="journey-sunshaft" />
@@ -102,11 +89,6 @@ export function CameraViews() {
     </figure>
   ))}
     <ForestDepth />
-    <nav className="journey-nav" aria-label="Terrarium walkthrough">
-      {chapters.map(chapter => <button key={chapter.name} onClick={() => seekChapter(chapter.at)}>
-        <span className="chapter-track" /><span>{chapter.name}</span>
-      </button>)}
-    </nav>
     <div className="journey-heading" aria-hidden="true"><span>A WORLD WITHIN</span><strong /></div>
   </>;
 }
@@ -168,21 +150,11 @@ export default function LandingJourney({ children }) {
       const immersion = ramp(p, .15, .23) * (1 - ramp(p, .74, .85));
       element.style.setProperty("--immersion", immersion);
       element.style.setProperty("--travel", progress.toFixed(5));
-      const chapterIndex = progress < .13 || progress > .96 ? 0 : progress < .6 ? 1 : progress < .77 ? 2 : 3;
-      element.querySelectorAll(".journey-nav button").forEach((button, i) => {
-        if (i === chapterIndex) button.setAttribute("aria-current", "step");
-        else button.removeAttribute("aria-current");
-        button.style.setProperty("--chapter-fill", i < chapterIndex ? 1 : i > chapterIndex ? 0 : Math.min(1, Math.max(0, (progress - [0,.13,.6,.77][i]) / [.13,.47,.17,.23][i])));
-      });
       const heading = element.querySelector(".journey-heading");
       heading.style.opacity = ramp(p, .14, .18) * (1 - ramp(p, .23, .27));
       heading.querySelector("strong").textContent = "Small world. Extraordinary detail.";
 
       intro.inert = opening < .4;
-      const navigation = element.querySelector(".journey-nav");
-      navigation.inert = opening > .6;
-      navigation.style.visibility = opening > .98 ? "hidden" : "visible";
-
       exit.hidden = !intro.inert;
       cue.hidden = p > .095 && p < .985;
 

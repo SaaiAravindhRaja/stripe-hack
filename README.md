@@ -8,7 +8,7 @@ Use Node 20.19+ or 22.12+, then run `npm ci`, `npm run dev` and `npm run check`.
 
 ## Landing reveal
 
-The walkthrough adds scroll-driven foreground fronds, light shafts and motes for depth, expanding focal reveals between photographs, and an accessible chapter navigator for revisiting the clearing, moss, fern and dewdrop. Decorative layers settle with scrolling and disappear under reduced motion. Navigation is hidden and inert when the landing controls return. The imagery remains photographic rather than a true 3D fly-through.
+The photographic walkthrough uses scroll-driven foreground fronds, light shafts and motes for depth, with expanding focal reveals between scenes. Decorative layers settle with scrolling and disappear under reduced motion.
 
 Native scroll guides an eased camera into the bowl, across the moss, beneath a fern and into a dewdrop. Overlapping dissolves and subtle camera roll connect the views; an expanding soft aperture reveals the landing through the final drop. Animation settles when scrolling stops. Three original close-up photographs in src/assets/journey supply the interior views. Each has a field note anchored to the pictured detail. The clearing emerges through the drop and the original landing controls return. At the end, the landing frame stays in place: scrolling up retraces the journey, while another downward wheel, swipe or keyboard step wraps to the matching opening frame. The opening boundary also wraps backwards. Native scrolling stays reversible within a cycle; Back to landing remains available. Reduced motion keeps the opening page static. LandingJourney.jsx manages the camera without loading the studio’s Three.js bundle.
 
