@@ -48,16 +48,14 @@ export default function LandingExperience({ dusk }) {
             <p>{copy.detail}</p><p className="tour-observation">{copy.observation}</p>
           </div>
         </div>}
+        <nav className="terrarium-actions" aria-label="Start your terrarium">
+          <a href="#studio" className="terrarium-build">Create your world <span aria-hidden="true">↗</span></a>
+          <a className="terrarium-help" href="#quiz">Find my terrarium</a>
+        </nav>
       </section>
       {copy.pin && <button className="tour-pin" data-tour-anchor aria-label={"Inspect " + copy.pin.toLowerCase()} aria-expanded={detailsOpen} aria-controls="tour-field-note" onClick={() => setDetailsOpen(open => !open)}>
         <span className="tour-pin-ring" aria-hidden="true" /><span className="tour-pin-label">{copy.pin}</span>
       </button>}
-      <div className="terrarium-footer">
-        <div className="terrarium-actions">
-          <a className="terrarium-help" href="#quiz">Find my terrarium</a>
-          <a href="#studio" className="terrarium-build">Create your world <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
     </div>
   </main>;
 }
