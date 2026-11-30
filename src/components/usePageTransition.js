@@ -26,7 +26,7 @@ export default function usePageTransition() {
         if (pending.current?.id !== id) return;
         pending.current = null;
         setTransition(null);
-      }, current.reduced ? 0 : 360));
+      }, current.reduced ? 0 : 600));
     }, remaining));
   }, []);
 
@@ -39,13 +39,13 @@ export default function usePageTransition() {
       clearTimers();
       const id = ++sequence.current;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      pending.current = { id, reduced, minimum: reduced ? 0 : 700, started: performance.now() };
+      pending.current = { id, reduced, minimum: reduced ? 0 : 2100, started: performance.now() };
       setTransition({ destination: next, phase: alreadyCovered ? "loading" : "covering" });
       timers.current.push(setTimeout(() => {
         setPage({ route: next, id });
         window.scrollTo(0, 0);
         setTransition({ destination: next, phase: "loading" });
-      }, reduced || alreadyCovered ? 0 : 180));
+      }, reduced || alreadyCovered ? 0 : 240));
       // Never trap navigation if a renderer cannot report readiness.
       timers.current.push(setTimeout(() => finish(id), 8000));
     }

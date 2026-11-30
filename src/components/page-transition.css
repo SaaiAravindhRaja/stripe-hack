@@ -1,43 +1,69 @@
-.botanical-loader { color: #f0f2df; background: radial-gradient(ellipse at 50% 42%, #294934 0, #142d22 42%, #0b1c16 100%); display: grid; place-items: center; text-align: center; }
-.page-transition { position: fixed; inset: 0; z-index: 100; overflow: hidden; touch-action: none; }
-.page-transition[data-phase=covering] { animation: forest-cover .18s ease-out both; }
-.page-transition[data-phase=leaving] { animation: forest-unveil .36s ease-in-out both; pointer-events: none; }
-.loader-brand { position: absolute; top: max(28px, env(safe-area-inset-top)); left: 0; right: 0; font: 28px Georgia, serif; letter-spacing: -.05em; color: #edf1dbb3; }
-.loader-composition { padding: 50px 24px; }
-.loader-garden { width: 180px; height: 180px; position: relative; margin: 0 auto 28px; }
-.loader-garden svg { position: relative; width: 160px; height: 180px; z-index: 1; }
-.loader-orbit, .loader-halo { position: absolute; inset: 0; border: 1px solid #d6e7b51c; border-radius: 50%; }
-.loader-orbit { border-top-color: #d6e7b57a; animation: garden-orbit 5s linear infinite; }
-.loader-orbit::after { content: ''; position: absolute; width: 5px; height: 5px; top: 23px; right: 23px; border-radius: 50%; background: #dbeaba; box-shadow: 0 0 15px #dbeaba80; }
-.loader-halo { inset: -15px; border-color: #d6e7b50c; }
-.loader-vessel, .loader-stem { stroke: #dbe7bd; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; animation: garden-draw .75s ease both; }
-.loader-vessel { stroke: #dbe7bd66; }
-.loader-earth { stroke: #dbe7bd66; stroke-width: 1.5; stroke-linecap: round; }
-.loader-leaf { fill: #aec98c; transform-box: fill-box; transform-origin: bottom right; animation: leaf-unfurl .6s cubic-bezier(.2,.7,.25,1) both; }
-.leaf-two { fill: #d2e2ad; transform-origin: bottom left; animation-delay: .1s; }
-.leaf-three { fill: #91b477; animation-delay: .18s; }
-.leaf-four { fill: #dceac0; transform-origin: bottom left; animation-delay: .26s; }
-.loader-destination { margin: 0 0 15px; font: 10px/1.5 ui-monospace, monospace; letter-spacing: .17em; text-transform: uppercase; color: #cedbb7; }
-.loader-title { margin: 0; font: 400 clamp(35px, 4vw, 52px)/1.08 Georgia, serif; letter-spacing: -.04em; }
-.loader-title i { color: #c3d6a7; }
-.loader-track { width: 66px; height: 1px; margin: 28px auto 0; background: #dbe7bd25; overflow: hidden; }
-.loader-track span { display: block; width: 45%; height: 100%; background: #dbe7bd; animation: garden-progress 1.4s ease-in-out infinite; }
-.loader-footnote { position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); left: 0; right: 0; font: 9px ui-monospace, monospace; letter-spacing: .22em; color: #bfcea17a; }
-.botanical-loader-inline { position: relative; min-height: 440px; border-radius: 18px; }
+.botanical-loader { color: #f0f2df; background: #081710; display: grid; place-items: center; text-align: center; isolation: isolate; overflow: hidden; }
+.page-transition { position: fixed; inset: 0; z-index: 100; touch-action: none; }
+.page-transition[data-phase=covering] { animation: forest-cover .24s ease-out both; }
+.page-transition[data-phase=leaving] { animation: forest-unveil .6s cubic-bezier(.4,0,.2,1) both; pointer-events: none; }
+.loader-atmosphere { position: absolute; inset: -15%; z-index: -1; background: radial-gradient(ellipse at 51% 39%, #6d805b40, transparent 36%), radial-gradient(ellipse at 25% 80%, #335c3f35, transparent 48%), radial-gradient(ellipse at 80% 10%, #b6b87e18, transparent 50%); animation: forest-light 8s ease-in-out infinite alternate; }
+.loader-atmosphere::after { content: ''; position: absolute; width: 28%; height: 110%; left: 50%; top: -30%; transform: rotate(30deg); background: linear-gradient(90deg, transparent, #cadb9520, transparent); filter: blur(30px); }
+.loader-brand { position: absolute; top: max(30px, env(safe-area-inset-top)); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font: 28px Georgia, serif; letter-spacing: -.05em; color: #edf1dbcc; }
+.loader-brand img { width: 24px; height: 28px; }
+.loader-composition { width: 100%; padding: 80px 24px 70px; }
+.loader-world { width: min(420px, 78vw); aspect-ratio: 1.16; position: relative; margin: 0 auto 22px; }
+.loader-aura { position: absolute; inset: 1% -10% -10%; border-radius: 50%; background: radial-gradient(ellipse, #b6cf7840, #80995412 42%, transparent 67%); filter: blur(20px); animation: world-light 1.8s ease-out both; }
+.loader-ground { position: absolute; left: 16%; right: 16%; bottom: 5%; height: 7%; border-radius: 50%; background: #000b; filter: blur(12px); animation: world-light .8s ease-out both; }
+.loader-terrarium { position: absolute; inset: 5% 10% 8%; animation: world-arrive 1.8s cubic-bezier(.16,1,.3,1) both; }
+.loader-glass, .loader-soil, .loader-canopy { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loader-glass { overflow: visible; animation: glass-resolve 1.8s ease both; }
+.loader-contour { stroke: #e5edd2b3; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; animation: glass-draw .85s cubic-bezier(.3,0,.2,1) both; }
+.loader-rim { stroke: #e5edd280; stroke-width: 2; animation: rim-arrive .65s ease both; }
+.loader-soil img, .loader-canopy img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.loader-soil, .loader-canopy { mask-image: linear-gradient(to bottom, transparent 40%, #000 60%); mask-size: 100% 250%; mask-position: 0 100%; animation: world-grow 1.05s cubic-bezier(.22,.6,.25,1) .25s both; }
+.loader-soil { clip-path: inset(72% 0 0); }
+.loader-canopy { clip-path: inset(0 0 28%); animation-duration: 1.3s; animation-delay: .42s; }
+.loader-glint { position: absolute; top: 12%; right: 14%; width: 22px; height: 22px; opacity: 0; }
+.botanical-loader[data-assembled=true] .loader-glint { animation: glass-glint .6s ease both; }
+.loader-glint span { position: absolute; background: linear-gradient(transparent, #fffde0, transparent); width: 1px; height: 100%; left: 50%; box-shadow: 0 0 10px #e9f2b65c; }
+.loader-glint span + span { transform: rotate(90deg) scale(.65); }
+.loader-mote { position: absolute; top: var(--y); left: var(--x); width: 3px; height: 3px; border-radius: 50%; background: #ddeaa9; box-shadow: 0 0 10px #d4e78b80; opacity: 0; animation: forest-mote 3.2s ease-in-out var(--delay) infinite; }
+.loader-copy { animation: loader-copy-in .8s ease .45s both; }
+.loader-destination { margin: 0 0 14px; font: 10px/1.5 ui-monospace, monospace; letter-spacing: .19em; text-transform: uppercase; color: #b5c89d; }
+.loader-title { margin: 0; font: 400 clamp(34px, 4vw, 49px)/1.06 Georgia, serif; letter-spacing: -.045em; }
+.loader-title i { color: #c7d9ac; }
+.loader-breath { display: flex; justify-content: center; gap: 8px; margin: 24px auto 0; }
+.loader-breath span { width: 3px; height: 3px; border-radius: 50%; background: #ceddb3; animation: forest-breathe 1.8s ease-in-out infinite; }
+.loader-breath span:nth-child(2) { animation-delay: .18s; }
+.loader-breath span:nth-child(3) { animation-delay: .36s; }
+.loader-footnote { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: 0; right: 0; font: 9px ui-monospace, monospace; letter-spacing: .22em; color: #bfcea166; }
+.botanical-loader-inline { position: relative; min-height: 480px; border-radius: 18px; }
 .botanical-loader-inline .loader-brand, .botanical-loader-inline .loader-footnote { display: none; }
+.botanical-loader-inline .loader-composition { padding: 24px; }
+.botanical-loader-inline .loader-world { width: min(300px, 65vw); margin-bottom: 12px; }
+.botanical-loader-inline .loader-title { font-size: 34px; }
 @keyframes forest-cover { from { opacity: 0; } to { opacity: 1; } }
-@keyframes forest-unveil { from { opacity: 1; } to { opacity: 0; transform: scale(1.025); } }
-@keyframes garden-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes leaf-unfurl { from { opacity: 0; transform: scale(.12) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
-@keyframes garden-orbit { to { transform: rotate(360deg); } }
-@keyframes garden-progress { from { transform: translateX(-110%); } to { transform: translateX(340%); } }
-@media (max-height: 600px) {
-  .loader-garden { width: 120px; height: 120px; margin-bottom: 14px; }
-  .loader-garden svg { width: 106px; height: 120px; }
-  .loader-title { font-size: 34px; }
-  .loader-composition { padding: 70px 20px; }
-  .loader-track { margin-top: 18px; }
+@keyframes forest-unveil { from { opacity: 1; } to { opacity: 0; transform: scale(1.07); } }
+@keyframes forest-light { from { transform: translate(-1%, 1%) scale(1); } to { transform: translate(1%, -1%) scale(1.05); } }
+@keyframes world-light { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+@keyframes world-arrive { from { transform: translateY(14px) scale(.89); } to { transform: translateY(0) scale(1); } }
+@keyframes glass-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rim-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes glass-resolve { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes world-grow { from { mask-position: 0 0; } to { mask-position: 0 100%; } }
+@keyframes glass-glint { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 45% { opacity: 1; transform: scale(1.3) rotate(15deg); } }
+@keyframes forest-mote { 0%, 100% { opacity: 0; transform: translate(0, 10px); } 35% { opacity: .7; } 75% { opacity: .4; } 95% { transform: translate(var(--drift), -22px); } }
+@keyframes loader-copy-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes forest-breathe { 0%, 100% { opacity: .2; } 50% { opacity: .9; } }
+@media (max-height: 650px) {
+  .loader-world { width: min(260px, 46vh); margin-bottom: 10px; }
+  .loader-title { font-size: 32px; }
+  .loader-brand { top: 16px; font-size: 24px; }
+  .loader-footnote { bottom: 16px; }
+  .loader-composition { padding-block: 65px; }
+  .loader-breath { margin-top: 16px; }
+}
+@media (max-height: 430px) and (min-width: 600px) {
+  .loader-composition { display: flex; align-items: center; justify-content: center; gap: 28px; }
+  .loader-world { margin: 0; width: 220px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-transition, .loader-orbit, .loader-track span, .loader-leaf, .loader-vessel, .loader-stem { animation: none !important; }
+  .botanical-loader, .botanical-loader * { animation: none !important; }
+  .loader-glass, .loader-glint, .loader-mote { display: none; }
 }

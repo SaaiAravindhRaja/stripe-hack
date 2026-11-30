@@ -16,7 +16,7 @@ The renderer loads asynchronously, caps its pixel ratio and renders on the brows
 
 ## Page transitions
 
-Navigating between the landing, studio and quiz uses a brief botanical loading screen: a leaf sprout unfurls in a glass bowl over a forest-green background. The outgoing page fades under the overlay before the destination mounts. The overlay waits for the destination renderer or its fallback, with a short minimum animation and an eight-second escape so navigation cannot stay blocked. The studio's lazy-loading placeholder uses the same artwork. Back/Forward navigation cancels stale transitions, controls behind the overlay are inert, and keyboard focus moves to the destination heading after the reveal. Reduced motion uses a static loading state with no minimum animation delay.
+Navigating between the landing, studio and quiz uses a brief botanical loading screen: a glass outline resolves into the photographic terrarium as soil and foliage appear, with drifting light particles and a brief glass glint. The outgoing page fades under the overlay before the destination mounts. The overlay waits for the destination renderer or its fallback, with a 2.1-second minimum assembly followed by a 0.6-second reveal, and an eight-second escape so navigation cannot stay blocked. The studio's lazy-loading placeholder uses the same artwork. Back/Forward navigation cancels stale transitions, controls behind the overlay are inert, and keyboard focus moves to the destination heading after the reveal. Reduced motion uses a static loading state with no minimum animation delay.
 
 ## Checkout
 
