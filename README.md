@@ -4,7 +4,7 @@ A minimal terrarium storefront. The landing page opens a separate studio at `#st
 
 ## Run
 
-Use Node 20.19+ or 22.12+, then run `npm ci`, `npm run dev` and `npm run check`. Production output is dist/. The private Zo router serves it at /astranium/. Relative assets and hash navigation support the existing static host.
+Use Node 20.19+ or 22.12+, then run `npm ci`, `npm run dev` and `npm run check`. Production output is dist/. The public Zo router serves it at /astranium/. Relative assets and hash navigation support the existing static host.
 
 ## Checkout
 
