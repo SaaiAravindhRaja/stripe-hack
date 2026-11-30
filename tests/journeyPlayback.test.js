@@ -93,3 +93,54 @@ test("autoplay toggle freezes in place, allows manual scrolling, and resumes the
   for (let i = 1202; i <= 1500; i++) frame = playback.step(1 / 60, i * 1000 / 60);
   assert.ok(frame.progress > .55);
 });
+
+test("manual scrolling can loop repeatedly with autoplay off and a touch held", () => {
+  const playback = createJourneyPlayback();
+  playback.setAutoplay(false);
+  let now = 0;
+  for (let lap = 0; lap < 3; lap++) {
+    playback.seek(.8, now);
+    for (let i = 0; i < 60; i++) playback.step(1 / 60, now += 1000 / 60, { held: true });
+    playback.wrap(1, now);
+    let previous = .8, wrapped = false;
+    for (let i = 0; i < 120; i++) {
+      const frame = playback.step(1 / 60, now += 1000 / 60, { held: true });
+      if (frame.syncScroll) {
+        assert.ok(previous > .9998, "finish the camera arrival before wrapping");
+        assert.equal(frame.progress, 0);
+        wrapped = true;
+        break;
+      }
+      assert.ok(frame.progress >= previous - .001);
+      previous = frame.progress;
+    }
+    assert.ok(wrapped, "manual input must not get stuck at the page end");
+    playback.seek(.02, now);
+    const next = playback.step(1 / 60, now += 1000 / 60, { held: true });
+    assert.ok(next.progress > 0 && next.progress < .02);
+    assert.equal(next.syncScroll, false);
+  }
+});
+
+test("reverse wrap returns to the matching final pose and can continue backwards", () => {
+  const playback = createJourneyPlayback();
+  playback.setAutoplay(false);
+  playback.wrap(-1, 0);
+  const end = playback.step(1 / 60, 16);
+  assert.equal(end.progress, 1);
+  assert.equal(end.syncScroll, true);
+  playback.seek(.98, 32);
+  const next = playback.step(1 / 60, 32);
+  assert.ok(next.progress < 1 && next.progress > .98);
+});
+
+test("reversing direction before reaching the edge cancels a pending wrap", () => {
+  const playback = createJourneyPlayback();
+  playback.setAutoplay(false);
+  playback.wrap(1, 0);
+  playback.step(1 / 60, 16);
+  playback.seek(.6, 32);
+  let frame;
+  for (let i = 0; i < 90; i++) frame = playback.step(1 / 60, 32 + i * 1000 / 60);
+  assert.ok(Math.abs(frame.progress - .6) < .0001);
+});

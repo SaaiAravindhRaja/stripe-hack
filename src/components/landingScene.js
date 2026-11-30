@@ -173,6 +173,7 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   const playback = createJourneyPlayback();
   let reading = false;
   let touchHeld = false;
+  let touchY = 0;
   let expectedScroll = window.scrollY;
   let scrollStart = 0, scrollDistance = 1;
   const pointerTarget = new T.Vector2();
@@ -248,16 +249,41 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   }
   function scroll() {
     if (motion.matches || Math.abs(window.scrollY - expectedScroll) <= 1) return;
+    const direction = Math.sign(window.scrollY - expectedScroll);
     playback.seek((window.scrollY - scrollStart) / scrollDistance, performance.now());
+    wrapAtEdge(direction);
     expectedScroll = window.scrollY;
     schedule();
   }
   function takeControl() { playback.interact(performance.now()); schedule(); }
-  function touchStart() { touchHeld = true; takeControl(); }
+  function wrapAtEdge(direction) {
+    if (motion.matches || scrollDistance <= 1) return;
+    const offset = window.scrollY - scrollStart;
+    if ((direction > 0 && offset >= scrollDistance - 1) || (direction < 0 && offset <= 1)) {
+      playback.wrap(direction, performance.now());
+    }
+  }
+  function wheel(event) {
+    if (event.ctrlKey || !event.deltaY) return;
+    takeControl();
+    wrapAtEdge(Math.sign(event.deltaY));
+  }
+  function touchStart(event) { touchHeld = true; touchY = event.touches[0].clientY; takeControl(); }
+  function touchMove(event) {
+    const y = event.touches[0].clientY;
+    takeControl();
+    wrapAtEdge(Math.sign(touchY - y));
+    touchY = y;
+  }
   function touchEnd(event) { touchHeld = event.touches.length > 0; takeControl(); }
   function scrollKey(event) {
     if (event.target.closest?.("input, textarea, select, button, a, [contenteditable=true]")) return;
-    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) takeControl();
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
+      takeControl();
+      if (!["Home", "End"].includes(event.key)) {
+        wrapAtEdge(["ArrowUp", "PageUp"].includes(event.key) || (event.key === " " && event.shiftKey) ? -1 : 1);
+      }
+    }
   }
   function resize() {
     scrollStart = window.scrollY + root.getBoundingClientRect().top;
@@ -278,8 +304,9 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
   observer.observe(host);
   observer.observe(root);
   window.addEventListener("scroll", scroll, { passive: true });
-  window.addEventListener("wheel", takeControl, { passive: true });
+  window.addEventListener("wheel", wheel, { passive: true });
   window.addEventListener("touchstart", touchStart, { passive: true });
+  window.addEventListener("touchmove", touchMove, { passive: true });
   window.addEventListener("touchend", touchEnd, { passive: true });
   window.addEventListener("touchcancel", touchEnd, { passive: true });
   window.addEventListener("keydown", scrollKey);
@@ -297,8 +324,9 @@ export async function createLandingScene(host, root, onMoment, onFailure) {
     dispose() {
       active = false; cancelAnimationFrame(frame); observer.disconnect();
       window.removeEventListener("scroll", scroll);
-      window.removeEventListener("wheel", takeControl);
+      window.removeEventListener("wheel", wheel);
       window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchmove", touchMove);
       window.removeEventListener("touchend", touchEnd);
       window.removeEventListener("touchcancel", touchEnd);
       window.removeEventListener("keydown", scrollKey);
