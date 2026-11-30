@@ -1,27 +1,103 @@
 # Astranium
 
-A minimal terrarium storefront. The landing page opens a separate studio at `#studio`. Describe a vessel, plant and ground cover or choose them directly. Both controls update the same kit, rotatable Three.js model and order summary. The studio recognises local keywords, aliases and style requests such as “make it pretty”, “minimal” and “woodland”. Explicit part names take priority over style suggestions. The original discovery brief is in docs/PRD.md.
+A terrarium studio for local makers. Describe the terrarium you want, or pick each part yourself, and watch it build in 3D with a price that updates as you go. One order covers the whole piece.
 
-## Run
+**[Open the live studio](https://public-apps-sayyidkhan.zocomputer.io/astranium/#studio)** · Built for Stripe Community Singapore's "Hack the halls" hackathon, December 2026
 
-Use Node 20.19+ or 22.12+, then run `npm ci`, `npm run dev` and `npm run check`. Production output is dist/. The public Zo router serves it at /astranium/. Relative assets and hash navigation support the existing static host.
+![The Astranium studio: a glass bowl with button fern, slate and a footbridge, the kit options on the right, and the S$60 total](docs/studio.jpg)
 
-## Immersive landing
+## Why we built it
 
-The landing uses the original forest, glass terrarium and macro photographs in an image-based WebGL composition. The subject, backdrop and mist move at different depths in response to the pointer. The eight-stop walkthrough approaches the glass, descends to the moss, follows the slate path, looks up into the fern, moves beneath the canopy and into a dewdrop, then returns to the clearing. A 72-second timeline automatically follows eased camera moves with pauses at each detail, then loops from the clearing. The fern and dewdrop transitions first push into the outgoing detail, then use a soft focus dissolve while the incoming camera continues forward. Each of these moves takes six seconds. The return spends eight seconds diving into the forest reflected inside the droplet: a feathered lens reveal brings in the clearing, then the camera pulls back to its exact opening pose. The opening copy returns before the timeline wraps, avoiding a caption reset at the loop boundary. A refractive aperture connects the initial clearing and glass views. The camera movement is constrained to the photographic layers; the freely orbitable 3D model is available in the studio.
+Local makers sell alone. A glassblower sells vessels, a nursery sells plants, a miniature artist sells tiny bridges and lanterns. If you want a custom terrarium, you message three people, pay three times and hope the parts fit. Astranium puts their work in one studio, so you design the piece once and check out once.
 
-The walkthrough autoplays and also supports native scrolling in both directions, including touch and keyboard scrolling. The top-right Autoplay toggle sits beside Dusk and Music: switching it off pauses at the current view while keeping scrolling available, and switching it on resumes from that view. The preference persists when navigating to the studio or quiz and back during the session. Reduced motion keeps the toggle off and disabled. Scroll distance directly controls camera progress, without passing through autoplay dwell periods. Wheel, touch and keyboard input yield control before the browser scrolls. Autoplay resumes from the matching point 1.2 seconds after scrolling stops or a held touch ends. A shared frame-rate-independent easing filter stays active across this handoff. The native scroll position follows the displayed camera during autoplay, keeping direction changes continuous. Manual scrolling wraps at either end, even with Autoplay off: the camera finishes at the matching clearing pose, then the scroll position rebases for another lap. Wheel, touch and keyboard input continue across the boundary, and reversing direction before arrival cancels the pending wrap. Interior markers track the corresponding photographed detail as the camera pans and zooms. Each marker opens a field note with a visual observation, also accessible from the text panel. Opening a field note pauses the camera timeline until the note closes. Hidden tabs pause the timeline too. Camera positions are bounded to the image edges and interior resting views stay at or below 1.30×, with brief macro transition pushes up to 2.8× and a 5.8× dive through the droplet reflection. Studio and plant-selection links remain available throughout. Dusk blends the original evening imagery and cools the interior scenes. Music remains opt-in.
+## What you can do
 
-The renderer loads asynchronously, caps its pixel ratio and renders on the browser’s animation frames and skips invisible image layers. Reduced motion presents a static opening with direct access to the studio and plant-selection journey. A photographic HTML fallback remains visible if imagery or WebGL fails. Hidden tabs pause rendering, and leaving the landing disposes its GPU resources. The studio uses its original interactive 3D model, illustrated fallback and keyboard controls.
+| | |
+| --- | --- |
+| **Walk the forest** | The landing page is a slow camera walk through a photographed terrarium: the glass, the moss, the slate path, the fern, into a dewdrop and back. It plays on its own, and you can scroll it either way. |
+| **Design a kit** | In the studio, choose a vessel, planting, ground cover and an optional miniature. The 3D model rotates by drag or arrow keys, and switches between Daylight and Dusk. |
+| **Write a prompt** | Type something like "a moss dome with sand" or "make it minimal". The studio understands part names, aliases and styles in the browser, without calling a server. Named parts win over style hints. |
+| **Surprise me** | One click makes a complete, different design with its matching price. |
+| **Find a plant** | A short quiz asks about the light and temperature where it will sit, and recommends a kit that will survive there. |
+| **Buy the kit** | Review the parts and total, then check out. |
 
-## Page transitions
+## Payments
 
-Navigating between the landing, studio and quiz uses a brief botanical loading screen: the entire photographic terrarium fades from translucent to opaque, with a matching 0–100% visual-reveal counter, drifting light particles and a final glass glint. The outgoing page fades under the overlay before the destination mounts. The overlay waits for the destination renderer or its fallback, with a 2.1-second minimum opacity reveal, a quarter-second hold at 100%, and a 0.6-second page reveal, and an eight-second escape so navigation cannot stay blocked. The percentage describes the visual reveal rather than downloaded bytes; it holds at 95% until the destination is ready, then reaches 100% before the fade-out. The studio's lazy-loading placeholder uses the same artwork. Back/Forward navigation cancels stale transitions, controls behind the overlay are inert, and keyboard focus moves to the destination heading after the reveal. Reduced motion uses a static loading state with no minimum animation delay.
+There are 54 possible kits. By default every kit has a sample SGD price and a clearly labelled demo checkout that collects nothing and places no order.
 
-## Checkout
+To sell a kit for real, add the merchant's approved [Stripe Payment Link](https://docs.stripe.com/payment-links) and SGD price to `src/domain/listings.json`, then rebuild:
 
-The studio offers three editable landscapes and an optional footbridge or stone lantern. The “Surprise me” button generates a complete valid configuration in one click, updates the preview and matching price, and clears any old prompt. Each press changes the planting for a visibly different demo. All four selections remain editable, and generating a design does not open checkout or place an order. By default all 54 kits use sample SGD prices and an explicitly labelled demo checkout. Completing it collects no information and creates no order. For live sales, add the merchant's approved Stripe Payment Link and matching SGD price for each offered kit to src/domain/listings.json, then rebuild. For example the key for the default kit is bowl-fern-slate and its value has url and sgd fields. Add -bridge or -lantern to the key for a kit with a miniature. Each link must sell that exact configuration. Set delivery options and handle fulfilment in the merchant account. Only hosted checkout links belong in this public bundle.
+```json
+{
+  "bowl-fern-slate": { "url": "https://buy.stripe.com/...", "sgd": 54 },
+  "bowl-fern-slate-bridge": { "url": "https://buy.stripe.com/...", "sgd": 60 }
+}
+```
 
-## Browser checks
+Add `-bridge` or `-lantern` to the key for a kit with a miniature. Each link must sell that exact configuration. Delivery and fulfilment are handled in the merchant's Stripe account. Only hosted checkout links belong in this public bundle: no keys, and no card details pass through the site.
 
-Open the studio, apply “a moss dome with sand”, then change planting manually. Rotate by dragging or focus the model and use the left/right arrow keys. Review the selections and total, complete the demo or dismiss it with Escape. Check narrow screens and the illustrated fallback when WebGL is unavailable.
+**Next step: Stripe Connect.** Each maker becomes a connected account. One payment for the kit is split between the makers who supplied each part, with a platform fee taken out. This is not built yet.
+
+## Run it
+
+You need Node 20.19+ or 22.12+.
+
+```sh
+npm ci
+npm run dev      # http://127.0.0.1:5173
+npm run check    # tests, then a production build into dist/
+```
+
+The public Zo router serves `dist/` at `/astranium/`. Assets use relative paths and pages use hash routes (`#studio`), so any static host works.
+
+## Built with
+
+React 19, Three.js and Vite. The landing is an image-based WebGL scene. The studio model is real-time 3D, with an illustrated fallback when WebGL is unavailable.
+
+| Path | What's in it |
+| --- | --- |
+| `src/App.jsx` | Pages, routing and the studio layout |
+| `src/components/LandingExperience.jsx`, `landingScene.js`, `journeyTour.js`, `journeyPlayback.js` | The forest walk: camera path, autoplay, scrolling and field notes |
+| `src/components/TerrariumPreview.jsx`, `KitPreview.jsx` | The 3D studio model and its fallback |
+| `src/components/TerrariumQuiz.jsx`, `src/domain/quiz.js` | The plant-finding quiz |
+| `src/components/PageTransition.jsx` | The loading screen between pages |
+| `src/domain/kit.js`, `model.js` | Kit options, prompt understanding and prices |
+| `src/domain/listings.json` | Real Payment Links per kit (empty means demo checkout) |
+| `tests/` | Node tests for the kit, prompt model, quiz and walkthrough |
+| `docs/PRD.md` | The original discovery brief |
+
+<details>
+<summary><b>How the landing walk behaves</b></summary>
+
+- The tour has eight stops on a 72-second loop. Each move eases in, pauses on the detail, and loops back to the clearing without resetting the caption.
+- The fern and dewdrop moves push into the detail, then dissolve softly into the next view. The return dives through the forest reflected in the droplet.
+- Scrolling, touch and keyboard take over from autoplay at once. Autoplay picks up from the same point 1.2 seconds after you stop.
+- The Autoplay toggle sits beside Dusk and Music. It is remembered while you move between pages.
+- Manual scrolling wraps around at both ends, and reversing before the wrap cancels it.
+- Markers follow the photographed details. Each opens a field note, and the tour pauses while it is open.
+- Zoom stays at or below 1.30x on resting views. Only the transitions push closer.
+- Music is opt-in.
+
+</details>
+
+<details>
+<summary><b>Accessibility and performance</b></summary>
+
+- Reduced motion shows a static opening, keeps Autoplay off and skips loading animations.
+- If imagery or WebGL fails, a photographic HTML fallback stays visible.
+- Rendering pauses in hidden tabs. Leaving the landing frees its GPU memory. The pixel ratio is capped.
+- Page transitions wait for the next page to be ready, but never more than eight seconds. The percentage shows the visual reveal, not bytes downloaded.
+- Controls behind the loading screen are inert. Focus moves to the new page's heading. Back and Forward cancel stale transitions.
+
+</details>
+
+## Test it in a browser
+
+1. Open the studio and apply "a moss dome with sand", then change the planting by hand.
+2. Rotate the model by dragging, or focus it and use the left and right arrow keys.
+3. Check the selections and total, then finish the demo checkout or close it with Escape.
+4. Try a narrow screen, and a browser with WebGL off to see the illustrated fallback.
+
+## Credits
+
+Studio textures and panoramas are resized from [Poly Haven](https://polyhaven.com) under CC0. See [`src/assets/materials/SOURCES.md`](src/assets/materials/SOURCES.md). The fern and fittonia leaf maps were drawn for the studio.
