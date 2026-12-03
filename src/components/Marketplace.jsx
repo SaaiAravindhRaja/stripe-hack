@@ -29,9 +29,8 @@ function OrderDemo({ kit, design, seller, sale, close }) {
   </dialog>;
 }
 
-export default function Marketplace({ onReady, onStudio }) {
+export default function Marketplace({ onReady }) {
   const [selected, setSelected] = useState(0);
-  const [kit, setKit] = useState({ ...designs[0].kit });
   const [sellerId, setSellerId] = useState(sellers[0].id);
   const [checkout, setCheckout] = useState(false);
   const [filters, setFilters] = useState(defaultFilters);
@@ -40,12 +39,12 @@ export default function Marketplace({ onReady, onStudio }) {
   function filterBy(key, value) { setFilters(current => ({ ...current, [key]: value })); }
   const selection = useRef(null);
   const design = designs[selected];
+  const kit = design.kit;
   const seller = sellers.find(item => item.id === sellerId);
   const sale = marketplaceSale(kit, seller);
   useEffect(() => { onReady(); }, [onReady]);
   function choose(index) {
     setSelected(index);
-    setKit({ ...designs[index].kit });
     if (matchMedia("(max-width: 900px)").matches) {
       selection.current.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
     } else {
@@ -57,8 +56,8 @@ export default function Marketplace({ onReady, onStudio }) {
       <section className="market-browse" aria-labelledby="market-designs-title">
         <div className="market-intro">
           <span className="market-eyebrow">The Astranium marketplace</span>
-          <h1>A little world.<br /><i>Made yours.</i></h1>
-          <p>Find a terrarium you love, make it your own, and get everything you need in one kit.</p>
+          <h1>A little world.<br /><i>Ready to grow.</i></h1>
+          <p>Discover ready-designed terrariums and get everything you need to bring your favourite to life.</p>
         </div>
         <form className="market-discovery" role="search" onSubmit={event => event.preventDefault()}>
           <label className="market-search"><span>Find your little world</span><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg><input type="search" value={filters.query} onChange={event => filterBy("query", event.target.value)} placeholder="Search terrariums, plants or designers…" /></div></label>
@@ -81,7 +80,7 @@ export default function Marketplace({ onReady, onStudio }) {
             </div>
           </button>)}</div>
         {!results.length && <div className="market-empty"><h3>No little worlds found.</h3><p>Try a different plant, a wider budget or fewer search words.</p><button className="primary" onClick={() => setFilters(defaultFilters)}>Show all designs</button></div>}
-        <div className="market-shopping-note"><strong>From a little inspiration to your own little forest.</strong><p>Choose a design, swap a plant or container, and preview your kit in 3D before you check out.</p></div>
+        <div className="market-shopping-note"><strong>From a little inspiration to your own little forest.</strong><p>Choose a pre-made design, explore it in 3D, and order the complete kit exactly as shown.</p></div>
       </section>
 
       <aside id="market-selection" ref={selection} className="market-selection" aria-labelledby="market-selected-title">
@@ -91,16 +90,13 @@ export default function Marketplace({ onReady, onStudio }) {
         </div>
         <div className="market-config">
           <div className="market-selected-copy" aria-live="polite"><h2 id="market-selected-title">{design.name}</h2><p>Designed by {design.designer}</p><small>{design.description}</small></div>
-          <h3 className="market-customise-title">Make it yours</h3>
-          <div className="market-fields">{Object.entries(options).map(([field, values]) =>
-            <label key={field}><span>{partLabels[field]}</span>
-              <select value={kit[field]} onChange={event => setKit({ ...kit, [field]: event.target.value })}>{Object.entries(values).map(([id, [name]]) => <option key={id} value={id}>{name}</option>)}</select>
-            </label>)}</div>
+          <h3 className="market-kit-title">Included in this design</h3>
+          <dl className="market-kit-parts">{Object.entries(kit).map(([field, value]) =>
+            <div key={field}><dt>{partLabels[field]}</dt><dd>{options[field][value][0]}</dd></div>)}</dl>
           <label className="market-seller-choice"><span>Sold and shipped by</span><select value={sellerId} onChange={event => setSellerId(event.target.value)}>{sellers.map(item => <option key={item.id} value={item.id}>{item.name}{item.extra ? " (+" + money(item.extra) + ")" : ""}</option>)}</select></label>
           <p className="market-delivery">{seller.location} · Estimated delivery: {seller.delivery}</p>
           <div className="market-price" aria-live="polite"><div><small>Your kit total</small><strong>{money(sale.total / 100)}</strong></div><span>Demo delivery included</span></div>
           <button className="primary market-buy" onClick={() => setCheckout(true)}>Try demo checkout</button>
-          <button className="text-link market-studio-link" onClick={() => onStudio(kit)}>Open in the full studio</button>
           <p className="market-fine">Sample listings and prices. No payment is taken or order placed.</p>
         </div>
       </aside>

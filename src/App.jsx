@@ -271,7 +271,7 @@ export default function App() {
         )}
         {(studio || quiz || market) && <nav className="app-page-nav" aria-label="Pages"><a href="#marketplace" aria-current={market ? "page" : undefined}>Marketplace</a><a href="#studio" aria-current={studio ? "page" : undefined}>Studio</a><a href="#home">Home</a></nav>}
       </header>
-      {market ? <Marketplace onReady={onReady} onStudio={next => { setKit({ ...next }); location.hash = "#studio"; }} /> : studio ? (
+      {market ? <Marketplace onReady={onReady} /> : studio ? (
         <Studio kit={kit} setKit={setKit} onReady={onReady} />
       ) : quiz ? (
         <TerrariumQuiz onReady={onReady} onChoose={(recommendedKit) => {
