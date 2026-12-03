@@ -3,7 +3,7 @@ import terrarium from "../assets/fern-bowl-cutout.webp";
 import mark from "../assets/astranium-glasshouse.svg";
 import "./page-transition.css";
 
-const destinations = { "#studio": "Entering the studio", "#quiz": "Finding your little world", "#home": "Returning to the forest" };
+const destinations = { "#marketplace": "Exploring the marketplace", "#studio": "Entering the studio", "#quiz": "Finding your little world", "#home": "Returning to the forest" };
 const motes = [[12, 60], [21, 30], [33, 10], [76, 21], [89, 46], [81, 73], [16, 82], [64, 6]];
 
 export default function PageTransition({ destination = "#studio", phase = "loading", compact = false }) {

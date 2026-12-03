@@ -55,7 +55,15 @@ To sell a kit for real, add the merchant's approved [Stripe Payment Link](https:
 
 Add `-bridge` or `-lantern` to the key for a kit with a miniature. Each link must sell that exact configuration. Delivery and fulfilment are handled in the merchant's Stripe account. Only hosted checkout links belong in this public bundle: no keys, and no card details pass through the site.
 
-**Next step: Stripe Connect.** Each maker becomes a connected account. One payment for the kit is split between the makers who supplied each part, with a platform fee taken out. This is not built yet.
+**Next step: Stripe Connect.** The proposed business model separates the designer from the seller who packs and ships the kit. Both would become connected accounts: one customer payment would fund fulfilment, a recurring designer royalty and a platform fee. Real onboarding, payments and payouts are not built yet. The customer marketplace shows kit choices and a single checkout total; internal allocations are not part of the shopping interface.
+
+## Marketplace concept
+
+The left catalogue contains 12 distinct demo kits with thumbnails rendered from their actual 3D configurations. Search matches design names, descriptions, designers, styles and kit components. Plant, container, style and price filters combine with search; sorting supports featured, price ascending/descending and name. Prices filter and sort against the standard seller’s base kit price. Clearing restores all designs; the selected/customised kit stays independent of the filtered results.
+
+Open `#marketplace` from the homepage or studio navigation. Desktop uses a 2:1 layout: browsing takes the left two-thirds and the selected kit occupies a sticky, scrollable panel on the right. The right panel contains the live 3D preview, kit details, four customisation selectors, seller/delivery information and a single checkout total. Smaller screens stack browsing above the selected kit; selecting a design scrolls to its details.
+
+The page is presented from the shopper’s perspective. Designer attribution and seller fulfilment details describe the product; onboarding, payout splits, royalties and business dashboards do not appear. Demo checkout reviews the chosen parts, seller, delivery estimate and total, then explicitly confirms no payment or order was created. The marketplace always uses sample checkout, independently of approved studio Payment Links. Continuing in the full studio carries the selected kit across. People, sellers, prices and delivery estimates are fictional; no live shipping or tax calculation is performed. Stripe Connect remains future work.
 
 ## Run it
 

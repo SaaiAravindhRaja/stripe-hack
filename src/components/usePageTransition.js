@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const pageForHash = hash => ["#studio", "#quiz"].includes(hash) ? hash : "#home";
+const pageForHash = hash => ["#studio", "#quiz", "#marketplace"].includes(hash) ? hash : "#home";
 
 export default function usePageTransition() {
   const [page, setPage] = useState(() => ({ route: pageForHash(location.hash), id: 0 }));

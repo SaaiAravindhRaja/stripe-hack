@@ -9,6 +9,7 @@ import TerrariumQuiz from "./components/TerrariumQuiz.jsx";
 import glasshouse from "./assets/astranium-glasshouse.svg";
 import LandingExperience from "./components/LandingExperience.jsx";
 import PageTransition from "./components/PageTransition.jsx";
+import Marketplace from "./components/Marketplace.jsx";
 import usePageTransition from "./components/usePageTransition.js";
 
 const Preview = lazy(() => import("./components/KitPreview.jsx"));
@@ -221,6 +222,7 @@ export default function App() {
   const { route, transition, onReady } = usePageTransition();
   const studio = route === "#studio";
   const quiz = route === "#quiz";
+  const market = route === "#marketplace";
   const [kit, setKit] = useState({ ...initialKit, miniature: "none" });
   useEffect(() => {
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
@@ -231,17 +233,18 @@ export default function App() {
   useEffect(() => {
     document.title = studio
       ? "Terrarium studio · Astranium"
-      : quiz ? "Find your terrarium · Astranium" : "Astranium · Terrarium atelier";
-  }, [studio, quiz]);
+      : quiz ? "Find your terrarium · Astranium" : market ? "Marketplace · Astranium" : "Astranium · Terrarium atelier";
+  }, [studio, quiz, market]);
   return (
     <>
       <div className="page-content" inert={Boolean(transition)} aria-busy={Boolean(transition)}>
-      <header className={!studio && !quiz ? "forest-header cinematic-header" : undefined}>
+      <header className={!studio && !quiz && !market ? "forest-header cinematic-header" : undefined}>
         <a className="brand" href="#home" aria-label="Astranium home">
           <img className="mark" src={glasshouse} width="40" height="40" alt="" />
           Astranium
         </a>
-        {!studio && !quiz && (
+        {!studio && !quiz && !market && <a className="home-market-link" href="#marketplace">Marketplace</a>}
+        {!studio && !quiz && !market && (
           <div className="forest-controls">
             <button type="button" className="forest-autoplay" aria-label="Autoplay"
               aria-pressed={autoplay && !reducedMotion} disabled={reducedMotion}
@@ -266,13 +269,9 @@ export default function App() {
             <ForestMusic />
           </div>
         )}
-        {(studio || quiz) && (
-          <a className="nav" href="#home">
-            Back to home <span aria-hidden="true">↗</span>
-          </a>
-        )}
+        {(studio || quiz || market) && <nav className="app-page-nav" aria-label="Pages"><a href="#marketplace" aria-current={market ? "page" : undefined}>Marketplace</a><a href="#studio" aria-current={studio ? "page" : undefined}>Studio</a><a href="#home">Home</a></nav>}
       </header>
-      {studio ? (
+      {market ? <Marketplace onReady={onReady} onStudio={next => { setKit({ ...next }); location.hash = "#studio"; }} /> : studio ? (
         <Studio kit={kit} setKit={setKit} onReady={onReady} />
       ) : quiz ? (
         <TerrariumQuiz onReady={onReady} onChoose={(recommendedKit) => {
